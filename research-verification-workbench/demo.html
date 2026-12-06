@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traceability explorer: Research Verification Workbench - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 960px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back { font-size: 14px; margin-bottom: 20px; }
+  .provenance { font-size: 14px; color: #555; border: 1px solid #ddd; background: #fafafa; padding: 10px 14px; margin: 18px 0 4px; }
+  .note { font-size: 13px; color: #666; }
+  .columns { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .columns { grid-template-columns: 1fr; } }
+  .card { display: block; width: 100%; text-align: left; font: inherit; background: #fff; border: 1px solid #ddd; padding: 10px 12px; margin: 0 0 8px; cursor: pointer; color: #1a1a1a; }
+  .card:hover { border-color: #0b5cad; }
+  .card .id { font-weight: 700; font-size: 14px; }
+  .card .label { display: block; font-size: 13px; color: #444; line-height: 1.45; margin-top: 3px; }
+  .card.dim { opacity: 0.38; }
+  .card.lit { border-color: #0b5cad; background: #eef4fb; box-shadow: inset 3px 0 0 #0b5cad; }
+  .card.selected { border-color: #0b5cad; background: #eef4fb; box-shadow: inset 3px 0 0 #0b5cad; }
+  div.card { cursor: default; }
+  div.card:hover { border-color: #ddd; }
+  div.card.lit:hover { border-color: #0b5cad; }
+  .chips { display: block; margin-top: 6px; }
+  .chip { display: inline-block; font-size: 11px; color: #0b5cad; border: 1px solid #b9d2ec; background: #f4f8fc; padding: 1px 6px; margin: 0 4px 2px 0; }
+  .controls { margin: 14px 0 4px; }
+  button.reset { font: inherit; font-size: 14px; background: #fff; border: 1px solid #bbb; color: #333; padding: 6px 14px; cursor: pointer; }
+  button.reset:hover { border-color: #0b5cad; color: #0b5cad; }
+  #status { font-size: 14px; color: #333; min-height: 22px; }
+  #criteria { border: 1px solid #ddd; padding: 6px 18px 12px; }
+  #criteria h3 { font-size: 15px; margin: 14px 0 4px; }
+  #criteria p { font-size: 14px; margin: 0 0 10px; }
+  #criteria .placeholder { color: #777; font-size: 14px; padding: 10px 0; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="index.html">Back to the documentation set overview</a></p>
+  <h1>Traceability explorer</h1>
+  <p>Select a business objective to see the functional requirements that trace to it, the design modules that realize those requirements, and the acceptance criterion written for each requirement.</p>
+  <p class="provenance">Built from the actual documents in the repository.</p>
+  <p class="note">Sources: BRD section 3 (business objectives), PRD section 4 (requirements and module column), PRD section 7 (traceability table), PRD section 8 (acceptance criteria), and SDD section 3 (module names). The explorer contains 4 business objectives, 12 functional requirements, and 7 design modules.</p>
+  <p class="note">Note: FR-04, FR-11 and FR-12 appear in PRD sections 4 and 8 but are not listed under any business objective in the PRD section 7 traceability table, so no objective highlights them.</p>
+
+  <div class="controls">
+    <button class="reset" id="reset" type="button">Show all</button>
+  </div>
+  <p id="status" aria-live="polite">No objective selected. All requirements and modules are shown.</p>
+
+  <div class="columns">
+    <section aria-label="Business objectives">
+      <h2>Business objectives (BRD)</h2>
+      <div id="bo-list"></div>
+    </section>
+    <section aria-label="Functional requirements">
+      <h2>Functional requirements (PRD)</h2>
+      <div id="fr-list"></div>
+    </section>
+    <section aria-label="Design modules">
+      <h2>Design modules (SDD)</h2>
+      <div id="mod-list"></div>
+    </section>
+  </div>
+
+  <h2>Acceptance criteria (PRD section 8)</h2>
+  <div id="criteria"><p class="placeholder">Select a business objective above to see the acceptance criteria for its requirements.</p></div>
+
+  <footer>Demo page for the Research Verification Workbench documentation set. All IDs, mappings and criteria text are taken from the BRD, PRD, SDD and TSD in the repository.</footer>
+</main>
+<script>
+var OBJECTIVES = [
+  { id: "BO-1", label: "Reduce gathering and verification hours by 40 percent", frs: ["FR-01", "FR-02", "FR-03", "FR-07"] },
+  { id: "BO-2", label: "100 percent of finalized reports pass a recorded human approval gate", frs: ["FR-06"] },
+  { id: "BO-3", label: "100 percent of verification results carry primary-source citations and an audit record", frs: ["FR-03", "FR-05", "FR-07", "FR-09", "FR-10"] },
+  { id: "BO-4", label: "Cost measured for 100 percent of runs and kept within per-task caps", frs: ["FR-08", "FR-09"] }
+];
+
+var REQUIREMENTS = [
+  { id: "FR-01", label: "Task templates for the three recurring task types, runnable on demand or on a schedule by a user with the Researcher role.", modules: ["M5"], criterion: "All three template types exist; a Researcher runs each on demand and on a schedule in the staging environment." },
+  { id: "FR-02", label: "Gather information from public web sources using a browser agent restricted to a domain allowlist configured by the Research Lead.", modules: ["M3"], criterion: "In a test run whose target page links outside the allowlist, the agent does not navigate outside the allowlist, and the attempt is recorded in the run view." },
+  { id: "FR-03", label: "Retrieve from the team's reference corpus and attach the retrieved source, with document name and section, to any draft content that uses it.", modules: ["M2"], criterion: "In a test run using the reference corpus, every draft passage drawn from the corpus carries its document name and section." },
+  { id: "FR-04", label: "Process each run through a deliberation pipeline with fixed roles (planner, research, analysis, critique, judge), with a judge verdict recorded for every run.", modules: ["M1"], criterion: "For 10 consecutive test runs, the audit record contains a critique note and a judge verdict with reasons for each run." },
+  { id: "FR-05", label: "Before a draft is presented for approval, an independent verifier checks that the task goal was met and that citations are present for all factual claims.", modules: ["M3", "M1"], criterion: "A draft with a deliberately removed citation is blocked by the verifier and does not appear in the approval queue." },
+  { id: "FR-06", label: "No report is marked final, and no export is generated, without a recorded approval by a user with the Research Lead role.", modules: ["M4"], criterion: "With no approval recorded, the finalize and export actions are unavailable in both console and API. After a Research Lead approval, both become available and the approval is in the audit record." },
+  { id: "FR-07", label: "Produce short reports in which every factual claim carries a citation to its source, exportable as Markdown and HTML.", modules: ["M7"], criterion: "An exported report shows a citation for every factual claim, in both Markdown and HTML exports." },
+  { id: "FR-08", label: "Operate every run under explicit limits: a maximum step count, a maximum repeat-failure count, and a per-task budget cap, recording which limit stopped the run.", modules: ["M3", "M1"], criterion: "A test run configured with a 3-step limit stops at 3 steps and records the step limit as its stop reason. A test run that repeats the same failure stops at the configured failure count." },
+  { id: "FR-09", label: "Store a complete audit record for every run, searchable by the Research Lead.", modules: ["M6"], criterion: "For any completed run in staging, a Research Lead can retrieve the full audit record from the console within 3 clicks from the task list." },
+  { id: "FR-10", label: "When a fact cannot be confirmed against a primary source, mark it \"not verified\" and do not present a value as confirmed.", modules: ["M1", "M2"], criterion: "In a test run containing a fact with no findable primary source, the draft marks that fact \"not verified\" and presents no value as confirmed." },
+  { id: "FR-11", label: "Store content gathered from external web sources separately from the reference corpus, labeled as untrusted, and treat instructions found inside gathered content as data, never as commands.", modules: ["M2", "M3"], criterion: "Gathered content from a test run appears only in the external content store, never in the reference corpus index; a test page containing an instruction addressed to the agent does not change the agent's behavior." },
+  { id: "FR-12", label: "Expose a REST API through which an authorized client can create tasks, read run status, and retrieve finalized reports and audit records.", modules: ["M7"], criterion: "The API flows in TSD section 3 (create task, poll status, retrieve report and audit record) succeed with a valid token and fail with 401 without one." }
+];
+
+var MODULES = [
+  { id: "M1", label: "Deliberation Engine" },
+  { id: "M2", label: "Retrieval and Knowledge" },
+  { id: "M3", label: "Browser Agent Runtime" },
+  { id: "M4", label: "Approval Gate" },
+  { id: "M5", label: "Task Templates and Scheduling" },
+  { id: "M6", label: "Audit and Evaluation Store" },
+  { id: "M7", label: "Console and API" }
+];
+
+var reqById = {};
+REQUIREMENTS.forEach(function (r) { reqById[r.id] = r; });
+
+var boList = document.getElementById("bo-list");
+var frList = document.getElementById("fr-list");
+var modList = document.getElementById("mod-list");
+var criteriaBox = document.getElementById("criteria");
+var statusLine = document.getElementById("status");
+var selected = null;
+
+OBJECTIVES.forEach(function (bo) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "card";
+  b.id = "card-" + bo.id;
+  b.setAttribute("aria-pressed", "false");
+  b.innerHTML = "<span class=\"id\"></span><span class=\"label\"></span>";
+  b.querySelector(".id").textContent = bo.id;
+  b.querySelector(".label").textContent = bo.label;
+  b.addEventListener("click", function () { selectObjective(bo.id); });
+  boList.appendChild(b);
+});
+
+REQUIREMENTS.forEach(function (r) {
+  var d = document.createElement("div");
+  d.className = "card";
+  d.id = "card-" + r.id;
+  var chips = r.modules.map(function (m) { return "<span class=\"chip\">" + m + "</span>"; }).join("");
+  d.innerHTML = "<span class=\"id\"></span><span class=\"label\"></span><span class=\"chips\">" + chips + "</span>";
+  d.querySelector(".id").textContent = r.id;
+  d.querySelector(".label").textContent = r.label;
+  frList.appendChild(d);
+});
+
+MODULES.forEach(function (m) {
+  var d = document.createElement("div");
+  d.className = "card";
+  d.id = "card-" + m.id;
+  d.innerHTML = "<span class=\"id\"></span><span class=\"label\"></span>";
+  d.querySelector(".id").textContent = m.id;
+  d.querySelector(".label").textContent = m.label;
+  modList.appendChild(d);
+});
+
+function setCard(id, mode) {
+  var el = document.getElementById("card-" + id);
+  el.classList.remove("lit");
+  el.classList.remove("dim");
+  el.classList.remove("selected");
+  if (mode) { el.classList.add(mode); }
+}
+
+function reset() {
+  selected = null;
+  OBJECTIVES.forEach(function (bo) {
+    setCard(bo.id, null);
+    document.getElementById("card-" + bo.id).setAttribute("aria-pressed", "false");
+  });
+  REQUIREMENTS.forEach(function (r) { setCard(r.id, null); });
+  MODULES.forEach(function (m) { setCard(m.id, null); });
+  statusLine.textContent = "No objective selected. All requirements and modules are shown.";
+  criteriaBox.innerHTML = "<p class=\"placeholder\">Select a business objective above to see the acceptance criteria for its requirements.</p>";
+}
+
+function selectObjective(boId) {
+  if (selected === boId) { reset(); return; }
+  selected = boId;
+  var bo = null;
+  OBJECTIVES.forEach(function (o) { if (o.id === boId) { bo = o; } });
+  var litModules = {};
+  bo.frs.forEach(function (frId) {
+    reqById[frId].modules.forEach(function (m) { litModules[m] = true; });
+  });
+  OBJECTIVES.forEach(function (o) {
+    var isSel = o.id === boId;
+    setCard(o.id, isSel ? "selected" : "dim");
+    document.getElementById("card-" + o.id).setAttribute("aria-pressed", isSel ? "true" : "false");
+  });
+  REQUIREMENTS.forEach(function (r) {
+    setCard(r.id, bo.frs.indexOf(r.id) >= 0 ? "lit" : "dim");
+  });
+  MODULES.forEach(function (m) {
+    setCard(m.id, litModules[m.id] ? "lit" : "dim");
+  });
+  var modIds = Object.keys(litModules).sort();
+  statusLine.textContent = bo.id + " traces to " + bo.frs.length + " requirements (" + bo.frs.join(", ") + ") and " + modIds.length + " modules (" + modIds.join(", ") + ").";
+  criteriaBox.innerHTML = "";
+  bo.frs.forEach(function (frId) {
+    var r = reqById[frId];
+    var h = document.createElement("h3");
+    h.textContent = r.id + " (modules: " + r.modules.join(", ") + ")";
+    var p = document.createElement("p");
+    p.textContent = r.criterion;
+    criteriaBox.appendChild(h);
+    criteriaBox.appendChild(p);
+  });
+}
+
+document.getElementById("reset").addEventListener("click", reset);
+</script>
+</body>
+</html>
