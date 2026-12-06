@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Goal-driven autonomous baseline agent - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  ul { line-height: 1.7; color: #333; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .links { margin-top: 28px; font-size: 15px; }
+  .links span { color: #999; margin: 0 6px; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Goal-driven autonomous baseline agent</h1>
+  <p>An autonomous agent that builds and maintains a structured baseline of public AI industry developments in a fixed spreadsheet workbook. It collects public information, classifies it under explicit rules, connects the dots it has collected, and builds models from the connections.</p>
+  <h2>How it runs</h2>
+  <ul>
+    <li>There is no schedule. A run starts from a goal and an absolute deadline; the plan, including the latest start time of every step and the time each step needs, is derived backwards from that deadline.</li>
+    <li>Quantitative metrics and qualitative coding are combined. Models are generated only when explicit thresholds are met, and every model carries its evidence, its counter-evidence, and a falsifier: what future dots would weaken it.</li>
+    <li>The gap between the goal's target state and the current state drives evolution: reserve sources are activated or retired, classification rules can be promoted, and model thresholds adjust one bounded step at a time. Every self-change is written to an Evolution Log.</li>
+  </ul>
+  <p>The design takes its essence from Steve Jobs' 2005 Stanford commencement address: you cannot connect the dots looking forward, only looking backwards. The full concept is in the repository README.</p>
+  <p class="links"><a href="https://github.com/daikijaaf/autonomous-baseline-agent">Repository</a></p>
+  <footer>Built and measured by Daiki Jaafoura. Runs locally with no API key.</footer>
+</main>
+</body>
+</html>
