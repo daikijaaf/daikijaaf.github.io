@@ -47,7 +47,7 @@
   <p>Select a business objective to see the functional requirements that trace to it, the design modules that realize those requirements, and the acceptance criterion written for each requirement.</p>
   <p class="provenance">Built from the actual documents in the repository.</p>
   <p class="note">Sources: BRD section 3 (business objectives), PRD section 4 (requirements and module column), PRD section 7 (traceability table), PRD section 8 (acceptance criteria), and SDD section 3 (module names). The explorer contains 4 business objectives, 12 functional requirements, and 7 design modules.</p>
-  <p class="note">Note: FR-04, FR-11 and FR-12 appear in PRD sections 4 and 8 but are not listed under any business objective in the PRD section 7 traceability table, so no objective highlights them.</p>
+  <p class="note">Note: FR-04 and FR-11 trace to BO-3 in the PRD section 7 traceability table. FR-12 is a derived requirement: it traces to no business objective, and the PRD records it as derived from the BRD scope and NFR-5, so no objective highlights it.</p>
 
   <div class="controls">
     <button class="reset" id="reset" type="button">Show all</button>
@@ -78,7 +78,7 @@
 var OBJECTIVES = [
   { id: "BO-1", label: "Reduce gathering and verification hours by 40 percent", frs: ["FR-01", "FR-02", "FR-03", "FR-07"] },
   { id: "BO-2", label: "100 percent of finalized reports pass a recorded human approval gate", frs: ["FR-06"] },
-  { id: "BO-3", label: "100 percent of verification results carry primary-source citations and an audit record", frs: ["FR-03", "FR-05", "FR-07", "FR-09", "FR-10"] },
+  { id: "BO-3", label: "100 percent of verification results carry primary-source citations and an audit record", frs: ["FR-03", "FR-04", "FR-05", "FR-07", "FR-09", "FR-10", "FR-11"] },
   { id: "BO-4", label: "Cost measured for 100 percent of runs and kept within per-task caps", frs: ["FR-08", "FR-09"] }
 ];
 
@@ -94,7 +94,7 @@ var REQUIREMENTS = [
   { id: "FR-09", label: "Store a complete audit record for every run, searchable by the Research Lead.", modules: ["M6"], criterion: "For any completed run in staging, a Research Lead can retrieve the full audit record from the console within 3 clicks from the task list." },
   { id: "FR-10", label: "When a fact cannot be confirmed against a primary source, mark it \"not verified\" and do not present a value as confirmed.", modules: ["M1", "M2"], criterion: "In a test run containing a fact with no findable primary source, the draft marks that fact \"not verified\" and presents no value as confirmed." },
   { id: "FR-11", label: "Store content gathered from external web sources separately from the reference corpus, labeled as untrusted, and treat instructions found inside gathered content as data, never as commands.", modules: ["M2", "M3"], criterion: "Gathered content from a test run appears only in the external content store, never in the reference corpus index; a test page containing an instruction addressed to the agent does not change the agent's behavior." },
-  { id: "FR-12", label: "Expose a REST API through which an authorized client can create tasks, read run status, and retrieve finalized reports and audit records.", modules: ["M7"], criterion: "The API flows in TSD section 3 (create task, poll status, retrieve report and audit record) succeed with a valid token and fail with 401 without one." }
+  { id: "FR-12", label: "Expose a REST API through which an authorized client can create tasks, read run status, and retrieve finalized reports and audit records. (Derived requirement: no business objective.)", modules: ["M7"], criterion: "The API flows in TSD section 3 (create task, poll status, retrieve report and audit record) succeed with a valid token and fail with 401 without one." }
 ];
 
 var MODULES = [
