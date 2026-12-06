@@ -10,12 +10,16 @@
 (function () {
 "use strict";
 const A = window.AgentReadyJP;
+const O = window.AgentReadyOptimize;
 const $ = id => document.getElementById(id);
 const STATUS_LABEL = { pass: "合格", partial: "一部", fail: "不合格", unknown: "判定不能"};
 const CATEGORY_LABEL = { general: "一般", japanese: "日本語特化"};
 
 // Last diagnosis, used by the draft button and the LLM tasks.
 let lastDiagnosis = null; // { url, page, report}
+// Parts of the last diagnosis (raw HTML and external conditions),
+// used by the optimizer. Null for bundled samples (no raw HTML).
+let lastParts = null;
 
 // ---------------------------------------------------------------- tabs
 const tabs = ["url", "paste", "samples", "fixtures", "llm"];
@@ -128,6 +132,7 @@ if (!parts.declaredCharset) { /* diagnoseParts auto-detects from the HTML */}
 $("url-status").textContent = "診断が完了しました。";
 renderReport(report, url);
 setLast(url, report);
+lastParts = parts;
 });
 
 // ---------------------------------------------------------------- paste mode
@@ -150,6 +155,7 @@ parts.sitemap = $("paste-sitemap").value;
 const report = A.diagnoseParts(parts);
 renderReport(report, $("paste-base").value.trim());
 setLast($("paste-base").value.trim(), report);
+lastParts = parts;
 });
 
 // ---------------------------------------------------------------- samples
@@ -166,6 +172,7 @@ const report = { score: entry.score, earned: entry.earned_points,
 applicableWeight: entry.applicable_weight, items: entry.items, page: null};
 renderReport(report, `${entry.url}（取得: ${entry.fetched_at} / HTTP ${entry.http_status}）`);
 lastDiagnosis = null;
+lastParts = null;
 updateLlmButtons();
 });
 } else {
@@ -180,19 +187,37 @@ renderSamples();
 // ---------------------------------------------------------------- fixtures
 function runFixture(key) {
 const fx = window.FIXTURES[key];
-const report = A.diagnoseParts({
+const parts = {
 html: fx.html, robotsStatus: fx.robotsStatus, robotsText: fx.robotsText,
 llmsStatus: fx.llmsStatus, llmsText: fx.llmsText, sitemap: fx.sitemap,
 declaredCharset: fx.declaredCharset,
-});
+};
+const report = A.diagnoseParts(parts);
 renderReport(report, `フィクスチャ: ${key}`);
 setLast("", report);
+lastParts = parts;
 const exp = fx.expected;
 let ok = true, msg = "";
 if (exp.min!== undefined) { ok = report.score >= exp.min; msg = `期待値: ${exp.min} 以上`;}
 if (exp.max!== undefined) { ok = report.score <= exp.max; msg = `期待値: ${exp.max} 以下`;}
 $("fixture-verdict").textContent =
 `${exp.note} / 実測スコア ${report.score} → ${ok? "一致（移植は期待どおり）": "不一致（移植の不整合の可能性があります）"}`;
+// Optimize parity: the JS optimizer must reproduce the Python
+// optimizer's scores and change items on the same fixture.
+if (fx.optimize) {
+const pipe = optimizePipeline(parts, "https://example.jp/");
+const expOpt = fx.optimize;
+const jsItems = pipe.opt.changes.map(c => c.item).sort();
+const itemsOk = JSON.stringify(jsItems) === JSON.stringify(expOpt.changeItems.slice().sort());
+const scoresOk = pipe.after.score === expOpt.afterScore &&
+(!pipe.pack || pipe.pack.score === expOpt.afterPackScore) &&
+pipe.opt.convertedFrom === expOpt.convertedFrom;
+$("fixture-opt-verdict").textContent =
+`最適化の自己診断: 修正後スコア JS ${pipe.after.score} / Python ${expOpt.afterScore}、` +
+`パック適用後 JS ${pipe.pack? pipe.pack.score: "—"} / Python ${expOpt.afterPackScore}、` +
+`変更項目 ${itemsOk? "一致": "不一致"} → ` +
+((itemsOk && scoresOk)? "一致（最適化の移植は期待どおり）": "不一致（最適化の移植の不整合の可能性があります）");
+}
 showTab("fixtures");
 $("result").scrollIntoView({ behavior: "smooth"});
 }
@@ -210,6 +235,115 @@ const draft = A.buildLlmsDraft(url, lastDiagnosis.page);
 const out = $("draft-out");
 out.textContent = draft;
 out.classList.remove("hidden");
+});
+
+// ---------------------------------------------------------------- optimize (deterministic)
+function optimizePipeline(parts, url) {
+const opt = O.optimizeHtml(parts.html, {
+url: url || "", declaredCharset: parts.declaredCharset });
+const afterCharset = (opt.convertedFrom || opt.declarationAdded)
+? "utf-8": parts.declaredCharset;
+const afterParts = Object.assign({}, parts,
+{ html: opt.html, declaredCharset: afterCharset });
+const after = A.diagnoseParts(afterParts);
+let pack = null;
+if (parts.robotsStatus !== undefined && parts.robotsStatus !== null) {
+const beforePage = A.parsePage(parts.html);
+const draft = A.buildLlmsDraft(url || "https://example.jp/", beforePage);
+const proposed = O.applyRobotsProposal(parts.robotsText || "");
+pack = A.diagnoseParts(Object.assign({}, afterParts,
+{ robotsStatus: 200, robotsText: proposed,
+llmsStatus: 200, llmsText: draft }));
+}
+return { opt, after, pack };
+}
+
+function ptsOf(item) {
+return item.fraction === null? "判定不能": `${item.points}/${item.weight}`;
+}
+
+function renderOptimize(before, pipe) {
+const { opt, after, pack } = pipe;
+$("opt-result").classList.remove("hidden");
+$("opt-summary").textContent =
+`スコア: 診断時 ${before.score} → 修正後 ${after.score}` +
+(pack? ` → パック適用後（想定） ${pack.score}`: "") +
+(opt.convertedFrom? ` / 文字コードを ${opt.convertedFrom} から UTF-8 に変換`: "") +
+"（パック適用後はシミュレーションで、実際のサイトは変更していません）";
+const body = $("opt-body");
+body.innerHTML = "";
+const afterById = {}, packById = {};
+for (const it of after.items) afterById[it.id] = it;
+if (pack) for (const it of pack.items) packById[it.id] = it;
+for (const it of before.items) {
+const tr = document.createElement("tr");
+tr.innerHTML = `<td>${it.id} ${escapeHtml(it.name)}</td>` +
+`<td>${ptsOf(it)}</td><td>${ptsOf(afterById[it.id])}</td>` +
+`<td>${pack? ptsOf(packById[it.id]): "—"}</td>`;
+body.appendChild(tr);
+}
+const changesUl = $("opt-changes");
+changesUl.innerHTML = "";
+if (!opt.changes.length) {
+const li = document.createElement("li");
+li.textContent = "自動修正の対象はありませんでした。";
+changesUl.appendChild(li);
+}
+for (const c of opt.changes) {
+const li = document.createElement("li");
+li.textContent = `[${c.item}] ${c.kind}: ${c.target} — ${c.detail}` +
+(c.draft? "（下書き・推定）": "");
+changesUl.appendChild(li);
+for (const ex of c.examples || []) {
+const sub = document.createElement("li");
+sub.textContent = ex;
+sub.style.marginLeft = "1.5em";
+changesUl.appendChild(sub);
+}
+}
+const split = O.deriveManual(after.items);
+const fill = (id, items, emptyText) => {
+const ul = $(id);
+ul.innerHTML = "";
+if (!items.length) {
+const li = document.createElement("li");
+li.textContent = emptyText;
+ul.appendChild(li);
+}
+for (const m of items) {
+const li = document.createElement("li");
+li.textContent = `[${m.item}] ${m.name}: ${m.reason}`;
+ul.appendChild(li);
+}
+};
+fill("opt-pack", split.pack, "設置パックで対応する項目はありません。");
+fill("opt-manual", split.manual, "手作業が必要な項目は残っていません。");
+$("opt-review-wrap").classList.toggle("hidden", !opt.review.length);
+const reviewUl = $("opt-review");
+reviewUl.innerHTML = "";
+for (const r of opt.review) {
+const li = document.createElement("li");
+li.textContent = r;
+reviewUl.appendChild(li);
+}
+$("opt-html").value = opt.html;
+$("opt-download").onclick = () => {
+const blob = new Blob([opt.html], { type: "text/html;charset=utf-8"});
+const a = document.createElement("a");
+a.href = URL.createObjectURL(blob);
+a.download = "page-optimized.html";
+a.click();
+URL.revokeObjectURL(a.href);
+};
+}
+
+$("opt-btn").addEventListener("click", () => {
+if (!lastParts || !lastDiagnosis) {
+alert("先に URL 診断か貼り付け診断を実行してください（実測済みサンプルは HTML を同梱していないため最適化の対象外です）。");
+return;
+}
+const pipe = optimizePipeline(lastParts, lastDiagnosis.url || "");
+renderOptimize(lastDiagnosis.report, pipe);
 });
 
 // ---------------------------------------------------------------- LLM
