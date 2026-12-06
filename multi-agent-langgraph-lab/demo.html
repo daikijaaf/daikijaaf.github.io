@@ -67,6 +67,7 @@
 
   <h2>Six-task comparison</h2>
   <p class="summary">Scores come from the neutral scorer in evaluate.py, not from the pipeline Judge. Multi-agent mean 10.0/10 at 5.0 call equivalents per task, against a single-agent baseline at 8.83/10 and 1.0 call per task. Completion rate was 1.0 for both modes; total calls were 30 (multi-agent) and 6 (single agent).</p>
+  <p class="summary">Note on what this comparison is: it is a structural comparison of two templates, not a measured effect of role separation. The single-agent template's critique output is a single fixed line, and the rubric awards premise-check points by count, so the score gap follows from how the two templates are built. Read the numbers as a check of the pipeline structure, not as evidence that the multi-agent design produces better output.</p>
   <table>
     <thead>
       <tr><th>#</th><th>Task</th><th class="num">Multi score</th><th class="num">Multi calls</th><th class="num">Single score</th><th class="num">Single calls</th></tr>
