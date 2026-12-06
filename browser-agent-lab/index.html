@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Browser agent with stopping conditions - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  ul { line-height: 1.7; color: #333; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .links { margin-top: 28px; font-size: 15px; }
+  .links span { color: #999; margin: 0 6px; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Browser agent with stopping conditions and safety gates</h1>
+  <p>A Playwright browser agent that acts toward a goal inside clear limits: a step cap, a token-equivalent budget, a stop after repeated identical failures, safety gates at purchases, sending and credential entry, and a verifier that is independent of the agent. The agent does not grade its own work.</p>
+  <h2>Measured results</h2>
+  <ul>
+    <li>Goal A (find a course, open Unit 1): passed in 4 steps, verifier PASS.</li>
+    <li>Goal B (find opening hours and closing day): passed in 2 steps, verifier PASS.</li>
+    <li>An impossible goal: stopped after 3 identical failures, with the stop reason recorded, verifier FAIL as expected.</li>
+  </ul>
+  <p>Run logs, step-by-step records and screenshots from these actual runs are in the sample output.</p>
+  <p class="links"><a href="https://github.com/daikijaaf/browser-agent-lab">Repository</a><span>|</span><a href="https://github.com/daikijaaf/browser-agent-lab/tree/main/sample-output">Real run output</a></p>
+  <footer>Built and measured by Daiki Jaafoura. Runs locally with no API key.</footer>
+</main>
+</body>
+</html>
