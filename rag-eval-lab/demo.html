@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo: Retrieval evaluation lab - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  label { display: block; font-size: 13px; font-weight: 600; color: #444; margin: 14px 0 6px; }
+  input[type="text"], select { width: 100%; box-sizing: border-box; padding: 9px 10px; font-size: 15px; border: 1px solid #bbb; border-radius: 4px; background: #fff; color: #1a1a1a; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .row > div { flex: 1 1 200px; }
+  button { margin-top: 16px; padding: 9px 22px; font-size: 15px; border: 1px solid #0b5cad; background: #0b5cad; color: #fff; border-radius: 4px; cursor: pointer; }
+  button:hover { background: #094e8f; }
+  .chips { margin-top: 10px; }
+  .chip { display: inline-block; margin: 0 6px 6px 0; padding: 4px 10px; font-size: 13px; border: 1px solid #ccc; border-radius: 999px; background: #f7f7f7; color: #333; cursor: pointer; }
+  .chip:hover { border-color: #0b5cad; color: #0b5cad; }
+  .refusal { margin-top: 20px; padding: 12px 14px; border: 1px solid #d8b13c; background: #fdf6dd; border-radius: 4px; color: #4a3d05; line-height: 1.5; }
+  .result { border-bottom: 1px solid #eee; padding: 12px 0; }
+  .result .meta { font-size: 13px; color: #666; }
+  .result .meta strong { color: #1a1a1a; }
+  .score { float: right; font-variant-numeric: tabular-nums; color: #0b5cad; font-weight: 600; }
+  .result p { margin: 6px 0 0; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: right; padding: 7px 8px; border-bottom: 1px solid #eee; font-variant-numeric: tabular-nums; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #666; font-weight: 600; }
+  .note { font-size: 13px; color: #666; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p><a href="index.html">Back to project page</a></p>
+  <h1>Live demo: retrieval evaluation lab</h1>
+  <p>This page runs the lab's retrieval in your browser. The 12 corpus documents (36 heading aware chunks), the tokenizer, and the scoring code are embedded below as JavaScript that mirrors the Python implementation in the repository. Scores are computed live on this page; nothing is sent to a server.</p>
+
+  <h2>Search the corpus</h2>
+  <label for="preset">Example questions from the lab's labeled set</label>
+  <select id="preset"></select>
+  <div class="chips" id="chips"></div>
+  <label for="query">Your question</label>
+  <input type="text" id="query" value="How does BM25 scoring work with rare terms and term frequency?">
+  <div class="row">
+    <div>
+      <label for="mode">Retrieval mode</label>
+      <select id="mode">
+        <option value="bm25">BM25</option>
+        <option value="tfidf">TF-IDF</option>
+        <option value="hybrid">Hybrid (BM25 + TF-IDF)</option>
+        <option value="hybrid_rewrite">Hybrid + query rewrite</option>
+        <option value="hybrid_rewrite_rerank" selected>Hybrid + rewrite + rerank (lab default)</option>
+      </select>
+    </div>
+  </div>
+  <button id="run" type="button">Search</button>
+  <div id="output"></div>
+  <p class="note">Refusal rule, mirrored from the Python lab: if the best score falls below the no-source threshold of 0.10, the question is refused with the message "No reliable source found in the corpus for this question." For BM25 the raw score is first mapped through the same saturating function the hybrid modes use, s / (s + 8), because raw BM25 scores are unbounded. Try the driving licence preset: the corpus contains nothing about driving licences, so every mode refuses it.</p>
+  <p class="note">All five of the lab's modes are interactive here. Each one, including the rule based synonym rewrite and the exact phrase rerank bonus, is simple enough to mirror faithfully in JavaScript, so no mode had to be excluded.</p>
+
+  <h2>Measured results from the Python lab</h2>
+  <p>The table below is not computed on this page. It is the Python lab's measured evaluation on its labeled set of 40 questions (36 answerable, 4 unanswerable), copied from results/eval_results.md in the repository.</p>
+  <table>
+    <thead><tr><th>Mode</th><th>Recall@5</th><th>MRR</th><th>Unanswerable handled</th></tr></thead>
+    <tbody>
+      <tr><td>bm25</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+      <tr><td>tfidf</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+      <tr><td>hybrid</td><td>1.000</td><td>1.000</td><td>1.000</td></tr>
+      <tr><td>hybrid_rewrite</td><td>1.000</td><td>0.986</td><td>1.000</td></tr>
+      <tr><td>hybrid_rewrite_rerank</td><td>1.000</td><td>0.986</td><td>1.000</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Recall@5 was 1.000 for all five modes on this corpus. MRR was 1.000 for BM25, TF-IDF and hybrid, and 0.986 for the two modes with query rewriting: the rewrite slightly hurt on this corpus, and that is reported as measured. Unanswerable questions were handled correctly in all modes: refused, not answered from thin air.</p>
+
+  <footer>Built and measured by Daiki Jaafoura. Runs locally with no API key. Demo runs entirely in this page.</footer>
+</main>
+<script>
+"use strict";
+const DATA = {"corpus": [{"doc_id": "01-rag-basics", "doc_title": "Retrieval Augmented Generation Basics", "heading": "What RAG Is", "text": "Retrieval augmented generation, usually shortened to RAG, is a pattern where a language model answers a question using documents that a retriever fetched first. Instead of relying only on what the model memorized during training, the system searches a corpus, selects the most relevant passages, and places those passages into the prompt as evidence. The model then writes an answer grounded in the retrieved text."}, {"doc_id": "01-rag-basics", "doc_title": "Retrieval Augmented Generation Basics", "heading": "Why Grounding Matters", "text": "Grounding reduces hallucination because the answer can be checked against the cited passages. A well built RAG system shows its sources, so a reader can open the exact document and heading behind each claim. When the corpus contains no reliable evidence, the correct behavior is to say so plainly rather than invent an answer."}, {"doc_id": "01-rag-basics", "doc_title": "Retrieval Augmented Generation Basics", "heading": "The Basic Pipeline", "text": "The pipeline has four stages: ingest the documents, index them for search, retrieve candidate passages for a question, and generate an answer from the top passages. Each stage can be measured separately, which is what makes RAG practical to improve over time."}, {"doc_id": "02-chunking-strategies", "doc_title": "Chunking Strategies for Documents", "heading": "Why Chunking Exists", "text": "Documents are usually too long to index or quote as a whole, so they are divided into smaller pieces called chunks. Chunking, also described as splitting or segmentation, decides the unit that retrieval will return. A chunk that is too small loses context, and a chunk that is too large dilutes the signal with unrelated text."}, {"doc_id": "02-chunking-strategies", "doc_title": "Chunking Strategies for Documents", "heading": "Heading Aware Splitting", "text": "Heading aware splitting respects the structure of a document. A chunk never spans two sections, because a section is written about one topic. Short sections are kept whole. Long sections are divided into windows of roughly five hundred to eight hundred tokens with about one hundred tokens of overlap, so a sentence near a boundary still appears in full somewhere."}, {"doc_id": "02-chunking-strategies", "doc_title": "Chunking Strategies for Documents", "heading": "Overlap and Metadata", "text": "Overlap costs storage but protects boundary sentences. Every chunk should carry metadata: the source document name, the heading it came from, and a position marker. Without metadata, citations cannot point a reader back to the right place."}, {"doc_id": "03-embeddings", "doc_title": "Embeddings and Vector Search", "heading": "What an Embedding Is", "text": "An embedding is a list of numbers that represents the meaning of a piece of text. A neural embedding model reads text and outputs a vector, and texts with similar meaning receive vectors that point in similar directions. Similarity between two vectors is commonly measured with cosine similarity."}, {"doc_id": "03-embeddings", "doc_title": "Embeddings and Vector Search", "heading": "Vector Search", "text": "Vector search finds the passages whose vectors are closest to the vector of the question. This catches paraphrases, where the question and the passage share few exact words but mean the same thing. Dedicated embedding APIs such as Voyage and OpenAI provide these models, and local open weight models can produce embeddings on your own machine."}, {"doc_id": "03-embeddings", "doc_title": "Embeddings and Vector Search", "heading": "Limits of Embeddings", "text": "Embeddings can miss exact terms such as product codes, rare names, and numbers, because meaning based matching blurs precise strings. That weakness is the main reason production systems often combine vector search with keyword search instead of using vectors alone."}, {"doc_id": "04-bm25-and-keyword-search", "doc_title": "BM25 and Keyword Search", "heading": "How BM25 Works", "text": "BM25 is a keyword scoring function used in search engines for decades. It scores a document by how often the query terms appear in it, weighted by how rare each term is across the whole corpus. A rare term that appears several times is a strong signal. Common terms count for little."}, {"doc_id": "04-bm25-and-keyword-search", "doc_title": "BM25 and Keyword Search", "heading": "Term Frequency and Saturation", "text": "BM25 includes a saturation effect: the tenth occurrence of a term adds far less than the first. It also normalizes for document length, so a long document does not win just by containing more words. Two parameters, usually called k1 and b, control saturation and length normalization."}, {"doc_id": "04-bm25-and-keyword-search", "doc_title": "BM25 and Keyword Search", "heading": "Tokenization for Japanese", "text": "Keyword search depends on tokenization, splitting text into searchable units. Japanese text has no spaces, so a morphological tokenizer such as Lindera is normally used to find word boundaries. A lightweight fallback is character bigrams, which index every overlapping pair of characters. Bigrams work without a dictionary but produce larger indexes and noisier matches than a real tokenizer."}, {"doc_id": "05-hybrid-search", "doc_title": "Hybrid Search", "heading": "Combining Keyword and Vector Scores", "text": "Hybrid search runs keyword search and vector search on the same question and combines their scores into one ranking. Keyword search is precise for exact terms, while vector search is tolerant of paraphrase. Each covers a failure mode of the other."}, {"doc_id": "05-hybrid-search", "doc_title": "Hybrid Search", "heading": "Score Normalization", "text": "The two score scales are not comparable. BM25 scores are unbounded, while cosine similarity sits between zero and one. Before combining, each score list is normalized, for example with min max scaling, and then combined with weights such as half and half. Skipping normalization lets whichever scale is larger dominate the ranking."}, {"doc_id": "05-hybrid-search", "doc_title": "Hybrid Search", "heading": "When Hybrid Helps and When It Does Not", "text": "Hybrid search helps most on mixed corpora, where some questions use exact technical terms and others are phrased loosely. On a small, uniform corpus the gain can be negligible, and the added complexity is only justified when an evaluation shows a real difference."}, {"doc_id": "06-reranking", "doc_title": "Reranking Retrieved Results", "heading": "The Two Stage Pattern", "text": "Reranking adds a second scoring pass after initial retrieval. The first stage retrieves a generous candidate set, for example twenty passages. The reranker then scores those candidates more carefully and keeps the best few, for example five, for the final answer."}, {"doc_id": "06-reranking", "doc_title": "Reranking Retrieved Results", "heading": "What a Reranker Scores", "text": "A dedicated rerank model reads the question and one candidate together and outputs a relevance score, which is more accurate than comparing separate vectors. A lightweight reranker can combine signals instead: vector cosine, keyword score, and a bonus when the exact phrase of the question appears in the passage."}, {"doc_id": "06-reranking", "doc_title": "Reranking Retrieved Results", "heading": "Cost and Benefit", "text": "Reranking costs extra computation on every question, so it is applied only to the candidate set, never to the whole corpus. Its benefit shows up in the top positions of the ranking, which is exactly where metrics such as MRR are sensitive."}, {"doc_id": "07-query-rewrite", "doc_title": "Query Rewrite and Expansion", "heading": "Why Questions Need Rewriting", "text": "People ask questions in words that may not match the words used in the documents. Query rewrite transforms the question before search: clarifying ambiguous phrasing, expanding abbreviations, and adding synonyms for key terms. The original question is kept for the answer stage; only the search uses the rewritten form."}, {"doc_id": "07-query-rewrite", "doc_title": "Query Rewrite and Expansion", "heading": "Rule Based Expansion", "text": "A simple rewrite method uses a synonym map. When the question contains a known term, related terms are appended, for example expanding an abbreviation into its full form. Rule based expansion is predictable and easy to inspect, but it only covers the terms someone remembered to add to the map."}, {"doc_id": "07-query-rewrite", "doc_title": "Query Rewrite and Expansion", "heading": "Model Based Rewrite", "text": "A language model can rewrite a question more flexibly, splitting a compound question into sub questions or restating it in document language. The risk is drift: a rewritten question can quietly change the meaning. Logging both versions of the question makes drift visible during evaluation."}, {"doc_id": "08-evaluation-metrics", "doc_title": "Evaluating Retrieval Quality", "heading": "Recall at K", "text": "Recall at K measures how often the correct source appears within the top K results. If the expected document is anywhere in the first five results, the question counts as a hit for Recall at 5. Recall ignores position inside the top K, so it answers only whether the source was found at all."}, {"doc_id": "08-evaluation-metrics", "doc_title": "Evaluating Retrieval Quality", "heading": "Mean Reciprocal Rank", "text": "Mean reciprocal rank, or MRR, rewards putting the correct source early. A correct source at rank one contributes one point, at rank two a half, at rank three a third, and the scores are averaged over all questions. MRR is the better metric when the top result matters most, as it does when only a few passages are shown to a model."}, {"doc_id": "08-evaluation-metrics", "doc_title": "Evaluating Retrieval Quality", "heading": "Labeled Questions and Unanswerable Questions", "text": "An evaluation needs labeled questions, where the expected source document is known in advance, and unanswerable questions, where the corpus holds no answer. Unanswerable questions test whether the system admits it found no reliable source instead of citing an irrelevant document. Small question sets produce wide confidence intervals, so small differences between systems should not be over interpreted."}, {"doc_id": "09-multi-agent-systems", "doc_title": "Multi Agent Systems", "heading": "Roles and Decomposition", "text": "A multi agent system splits one job between several specialized agents. A planner decomposes a task into subtasks, worker agents carry them out in parallel, and a judge agent reviews the outputs against a rubric. Giving each agent a specific job, rather than every tool and a vague instruction, makes behavior easier to predict and debug."}, {"doc_id": "09-multi-agent-systems", "doc_title": "Multi Agent Systems", "heading": "State Management", "text": "Agents that run for many steps need explicit state management: what has been done, what each worker produced, and what remains. Frameworks such as LangGraph model the work as a graph of nodes with a shared state object, and checkpoints let a long run resume after a failure instead of starting over."}, {"doc_id": "09-multi-agent-systems", "doc_title": "Multi Agent Systems", "heading": "Comparing Against a Single Agent", "text": "A multi agent design is not automatically better. The honest comparison runs the same tasks with one agent and with several, at a similar total token budget, and compares success rate and quality. Coordination overhead is real, and for simple tasks a single agent often wins."}, {"doc_id": "10-browser-agents", "doc_title": "Browser Agents", "heading": "The Observe Plan Act Loop", "text": "A browser agent operates a web browser to complete a goal, such as finding a piece of information on a site. It works in a loop: observe the current page, decide the next action, act by clicking or typing, and then check whether the goal is closer. The observation can come from the page structure, called the DOM, from a screenshot, or from both."}, {"doc_id": "10-browser-agents", "doc_title": "Browser Agents", "heading": "Tools and Page Navigation", "text": "The agent's tools are browser actions: open a page, follow a link, fill a form field, scroll, and read text. Web navigation fails often in practice, because pages change layout, load slowly, or block automated access. An agent design must expect failed actions as a normal case, not an exception."}, {"doc_id": "10-browser-agents", "doc_title": "Browser Agents", "heading": "Demonstration Tasks", "text": "A useful demonstration task has a checkable outcome, for example opening the first unit of a free online course, or confirming the opening hours and closing days of a shop on its official site. Vague tasks cannot be scored, so demonstrations should be chosen for verifiability."}, {"doc_id": "11-agent-reliability", "doc_title": "Agent Reliability: Retries, Stopping, and Budgets", "heading": "Retry Limits", "text": "Reliability starts with limits. When an action fails, an agent may retry the failed step a small number of times, then fall back to a reduced plan, and finally report what could not be completed. Unlimited retries burn tokens and time without improving the outcome."}, {"doc_id": "11-agent-reliability", "doc_title": "Agent Reliability: Retries, Stopping, and Budgets", "heading": "Stopping Conditions", "text": "Every agent run needs explicit stopping conditions: the goal is met, a maximum step count is reached, the same failure repeats, or a token budget is exhausted. Stopping is a success of the control design, not a failure of the agent, because a run that stops with a clear reason can be inspected and resumed."}, {"doc_id": "11-agent-reliability", "doc_title": "Agent Reliability: Retries, Stopping, and Budgets", "heading": "Safety Gates", "text": "Some actions must never be completed autonomously. Purchases, payments, sending messages, and submitting reservations should stop at a human confirmation gate. Restricting an agent to an allowlist of domains is a second layer of protection, keeping it away from sites outside the task."}, {"doc_id": "12-vector-databases", "doc_title": "Vector Databases and Index Storage", "heading": "What a Vector Database Stores", "text": "A vector database stores embeddings together with the text and metadata of each chunk, and answers nearest neighbor queries quickly. Products such as LanceDB can run embedded in a local application with data in local files, while hosted services trade local control for managed scaling."}, {"doc_id": "12-vector-databases", "doc_title": "Vector Databases and Index Storage", "heading": "Index Freshness", "text": "An index is a snapshot. When documents change, their chunks must be re embedded and the index updated, or search will quietly return stale passages. Recording which document version produced each chunk makes stale entries identifiable."}, {"doc_id": "12-vector-databases", "doc_title": "Vector Databases and Index Storage", "heading": "Local Versus Hosted", "text": "Keeping the index local keeps document content on your own machine, which matters for private notes. Hosted embedding and search services receive the text they process, so the choice of provider is also a choice about where your text is sent. That trade off should be written down before any provider is adopted."}], "questions": [{"question": "What is retrieval augmented generation and why does it use retrieved documents?", "expected_doc": "01-rag-basics"}, {"question": "How does rag reduce hallucination in answers?", "expected_doc": "01-rag-basics"}, {"question": "Why are documents split into chunks before indexing?", "expected_doc": "02-chunking-strategies"}, {"question": "What is heading aware chunking and how much overlap is used between windows?", "expected_doc": "02-chunking-strategies"}, {"question": "What is an embedding and how is similarity between vectors measured?", "expected_doc": "03-embeddings"}, {"question": "Why can embeddings miss exact terms such as product codes and rare names?", "expected_doc": "03-embeddings"}, {"question": "How does BM25 scoring work with rare terms and term frequency?", "expected_doc": "04-bm25-and-keyword-search"}, {"question": "Which tokenizer is used for Japanese keyword search and what is the bigram fallback?", "expected_doc": "04-bm25-and-keyword-search"}, {"question": "Why must BM25 and cosine scores be put on one scale before hybrid search combines them?", "expected_doc": "05-hybrid-search"}, {"question": "When does hybrid search help and when does it not help?", "expected_doc": "05-hybrid-search"}, {"question": "What is reranking and how many candidates does the reranker keep?", "expected_doc": "06-reranking"}, {"question": "Why is reranking applied only to the candidate set and not the whole corpus?", "expected_doc": "06-reranking"}, {"question": "What is query rewrite and why is the original question kept for the answer stage?", "expected_doc": "07-query-rewrite"}, {"question": "How does a synonym map expand a search query?", "expected_doc": "07-query-rewrite"}, {"question": "What does recall at 5 measure in retrieval evaluation?", "expected_doc": "08-evaluation-metrics"}, {"question": "How is mean reciprocal rank calculated and why does position matter?", "expected_doc": "08-evaluation-metrics"}, {"question": "What roles do a planner, worker agents, and a judge play in a multi agent system?", "expected_doc": "09-multi-agent-systems"}, {"question": "How does LangGraph help with state management and checkpoints for agents?", "expected_doc": "09-multi-agent-systems"}, {"question": "What is the observe plan act loop of a browser agent?", "expected_doc": "10-browser-agents"}, {"question": "Why should a demonstration task for a browser agent have a checkable outcome?", "expected_doc": "10-browser-agents"}, {"question": "What stopping conditions should every agent run have?", "expected_doc": "11-agent-reliability"}, {"question": "Which actions need a human confirmation gate for safety?", "expected_doc": "11-agent-reliability"}, {"question": "What does a vector database store besides embeddings?", "expected_doc": "12-vector-databases"}, {"question": "Why does an index become stale when documents change?", "expected_doc": "12-vector-databases"}, {"question": "Why do ai systems invent wrong answers when no evidence is retrieved?", "expected_doc": "01-rag-basics"}, {"question": "How should a long document be split so a passage near a boundary is not lost?", "expected_doc": "02-chunking-strategies"}, {"question": "What kind of search finds passages that mean the same thing but share few exact words?", "expected_doc": "03-embeddings"}, {"question": "Why does a common word count for less than a rare word in keyword scoring?", "expected_doc": "04-bm25-and-keyword-search"}, {"question": "What goes wrong if you add two score lists that use different scales?", "expected_doc": "05-hybrid-search"}, {"question": "How can a second scoring pass improve the order of the top results?", "expected_doc": "06-reranking"}, {"question": "How can a question be changed before searching so it matches the wording of the documents?", "expected_doc": "07-query-rewrite"}, {"question": "Why should small differences between two systems on a small question set not be trusted?", "expected_doc": "08-evaluation-metrics"}, {"question": "Why is giving one agent every tool and a vague instruction a problem?", "expected_doc": "09-multi-agent-systems"}, {"question": "What should an agent do after clicking a link to know if it is closer to its goal?", "expected_doc": "10-browser-agents"}, {"question": "What happens when an agent keeps trying a failing step forever?", "expected_doc": "11-agent-reliability"}, {"question": "Where does document text go when a hosted search service is used?", "expected_doc": "12-vector-databases"}, {"question": "Which platform does the airport express train depart from?", "expected_doc": null}, {"question": "What temperature should I bake a sourdough loaf at?", "expected_doc": null}, {"question": "Who won the football championship last season?", "expected_doc": null}, {"question": "How do I renew my driving licence?", "expected_doc": null}]};
+
+// Tokenizer: mirrors rag_eval_lab/tokenizer.py. English words are lowercase
+// alphanumeric runs minus stopwords; CJK runs become character bigrams.
+const STOPWORDS = new Set(["a","an","the","is","are","was","were","be","been","what","how","why","when","where","which","who","whom","do","does","did","can","could","should","would","i","you","he","she","it","we","they","me","my","your","of","to","in","on","for","with","and","or","not","no","at","by","from","as","if","than","then","so","such"]);
+function tokenize(text) {
+  const lowered = text.toLowerCase();
+  const tokens = [];
+  const words = lowered.match(/[a-z0-9]+/g) || [];
+  for (const w of words) { if (!STOPWORDS.has(w)) tokens.push(w); }
+  const runs = text.match(/[\u3040-\u30ff\u4e00-\u9fff]+/g) || [];
+  for (const run of runs) {
+    if (run.length === 1) { tokens.push(run); }
+    else { for (let i = 0; i < run.length - 1; i++) tokens.push(run.slice(i, i + 2)); }
+  }
+  return tokens;
+}
+
+// Query rewrite: mirrors the SYNONYMS map and rewrite_query in retrieval.py.
+const SYNONYMS = {"rag":["retrieval","augmented","generation"],"llm":["language","model"],"ai":["artificial","intelligence"],"chunking":["splitting","segmentation"],"split":["chunking","divide"],"fast":["latency","speed"],"slow":["latency","bottleneck"],"wrong":["hallucination","unreliable"],"answers":["responses","generation"],"question":["query"],"search":["retrieval","lookup"],"find":["retrieve","search"],"rank":["ranking","order"],"score":["scoring","metric"],"agent":["agents","autonomous"],"browser":["web","navigation"],"stop":["stopping","termination"],"retry":["retries","failure"],"cost":["tokens","budget"],"japanese":["tokenizer","bigram"]};
+function rewriteQuery(query) {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const expansions = [];
+  for (const word of words) {
+    const clean = word.replace(/^[?.!,]+/, "").replace(/[?.!,]+$/, "");
+    if (SYNONYMS[clean]) expansions.push.apply(expansions, SYNONYMS[clean]);
+  }
+  if (!expansions.length) return query;
+  return query + " " + expansions.join(" ");
+}
+
+// Index: mirrors the Index class in retrieval.py over heading + text.
+const CHUNKS = DATA.corpus;
+const chunkTokens = CHUNKS.map(c => tokenize(c.heading + " " + c.text));
+const chunkTf = chunkTokens.map(toks => { const m = new Map(); for (const t of toks) m.set(t, (m.get(t) || 0) + 1); return m; });
+const docFreq = new Map();
+for (const tf of chunkTf) { for (const term of tf.keys()) docFreq.set(term, (docFreq.get(term) || 0) + 1); }
+const N = CHUNKS.length;
+const avgLen = chunkTokens.reduce((s, t) => s + t.length, 0) / N;
+
+function bm25Scores(queryTokens) {
+  const k1 = 1.5, b = 0.75;
+  const unique = Array.from(new Set(queryTokens));
+  return chunkTokens.map((toks, i) => {
+    const tf = chunkTf[i];
+    const length = toks.length || 1;
+    let score = 0;
+    for (const term of unique) {
+      if (!tf.has(term)) continue;
+      const df = docFreq.get(term);
+      const idf = Math.log(1 + (N - df + 0.5) / (df + 0.5));
+      const denom = tf.get(term) + k1 * (1 - b + b * length / avgLen);
+      score += idf * (tf.get(term) * (k1 + 1) / denom);
+    }
+    return score;
+  });
+}
+
+function tfidfScores(queryTokens) {
+  const queryTf = new Map();
+  for (const t of queryTokens) queryTf.set(t, (queryTf.get(t) || 0) + 1);
+  function vector(tf) {
+    const v = new Map();
+    for (const entry of tf) {
+      const df = docFreq.get(entry[0]) || 0;
+      v.set(entry[0], (1 + Math.log(entry[1])) * Math.log(1 + N / (1 + df)));
+    }
+    return v;
+  }
+  const queryVec = vector(queryTf);
+  let qn = 0; for (const v of queryVec.values()) qn += v * v;
+  const queryNorm = Math.sqrt(qn) || 1.0;
+  return chunkTf.map(tf => {
+    const chunkVec = vector(tf);
+    let dot = 0;
+    for (const entry of queryVec) { dot += entry[1] * (chunkVec.get(entry[0]) || 0); }
+    let cn = 0; for (const v of chunkVec.values()) cn += v * v;
+    const chunkNorm = Math.sqrt(cn) || 1.0;
+    return dot / (queryNorm * chunkNorm);
+  });
+}
+
+function saturate(scores) { return scores.map(s => s > 0 ? s / (s + 8.0) : 0.0); }
+
+const NO_SOURCE_THRESHOLD = 0.10;
+const NO_SOURCE_MESSAGE = "No reliable source found in the corpus for this question.";
+
+function search(query, mode, topK) {
+  const effective = (mode === "hybrid_rewrite" || mode === "hybrid_rewrite_rerank") ? rewriteQuery(query) : query;
+  const qTokens = tokenize(effective);
+  const bm25 = bm25Scores(qTokens);
+  const tfidf = tfidfScores(qTokens);
+  let combined;
+  if (mode === "bm25") { combined = bm25; }
+  else if (mode === "tfidf") { combined = tfidf; }
+  else if (mode === "hybrid" || mode === "hybrid_rewrite") {
+    const sat = saturate(bm25);
+    combined = sat.map((a, i) => 0.5 * a + 0.5 * tfidf[i]);
+  } else {
+    const sat = saturate(bm25);
+    const phrase = query.toLowerCase().trim();
+    combined = CHUNKS.map((c, i) => {
+      const bonus = (phrase && c.text.toLowerCase().includes(phrase)) ? 0.2 : 0.0;
+      return 0.3 * sat[i] + 0.5 * tfidf[i] + bonus;
+    });
+  }
+  const ranked = CHUNKS.map((c, i) => ({ chunk: c, score: combined[i] }));
+  ranked.sort((a, b) => b.score - a.score);
+  return ranked.slice(0, topK);
+}
+
+function escapeHtml(s) {
+  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function runSearch() {
+  const query = document.getElementById("query").value;
+  const mode = document.getElementById("mode").value;
+  const out = document.getElementById("output");
+  if (!query.trim()) { out.innerHTML = ""; return; }
+  const hits = search(query, mode, 5);
+  let best = hits.length ? hits[0].score : 0.0;
+  if (mode === "bm25") { best = best > 0 ? best / (best + 8.0) : 0.0; }
+  if (!hits.length || best < NO_SOURCE_THRESHOLD) {
+    out.innerHTML = '<div class="refusal"><strong>' + escapeHtml(NO_SOURCE_MESSAGE) + '</strong><br>The best score for this question stayed below the no-source threshold of 0.10, so no document is cited.</div>';
+    return;
+  }
+  let html = "";
+  hits.forEach((h, i) => {
+    html += '<div class="result"><span class="score">' + h.score.toFixed(3) + '</span>' +
+      '<div class="meta">' + (i + 1) + '. <strong>' + escapeHtml(h.chunk.doc_id) + '</strong> | ' + escapeHtml(h.chunk.heading) + '</div>' +
+      '<p>' + escapeHtml(h.chunk.text) + '</p></div>';
+  });
+  out.innerHTML = html;
+}
+
+const preset = document.getElementById("preset");
+const opt0 = document.createElement("option");
+opt0.textContent = "Choose an example question";
+opt0.value = "";
+preset.appendChild(opt0);
+for (const q of DATA.questions) {
+  const o = document.createElement("option");
+  o.value = q.question;
+  o.textContent = q.question + (q.expected_doc ? "" : " (unanswerable: must be refused)");
+  preset.appendChild(o);
+}
+preset.addEventListener("change", () => {
+  if (preset.value) { document.getElementById("query").value = preset.value; runSearch(); }
+});
+
+const chipQuestions = [
+  "How does BM25 scoring work with rare terms and term frequency?",
+  "What is retrieval augmented generation and why does it use retrieved documents?",
+  "What stopping conditions should every agent run have?",
+  "How do I renew my driving licence?"
+];
+const chips = document.getElementById("chips");
+for (const q of chipQuestions) {
+  const s = document.createElement("span");
+  s.className = "chip";
+  s.textContent = q;
+  s.addEventListener("click", () => { document.getElementById("query").value = q; runSearch(); });
+  chips.appendChild(s);
+}
+document.getElementById("run").addEventListener("click", runSearch);
+document.getElementById("query").addEventListener("keydown", e => { if (e.key === "Enter") runSearch(); });
+runSearch();
+</script>
+</body>
+</html>
