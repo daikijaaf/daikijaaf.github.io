@@ -3,67 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Daiki Jaafoura - AI engineering prototypes</title>
+<title>Daiki Jaafoura</title>
 <style>
   body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
-  main { max-width: 760px; margin: 0 auto; padding: 48px 20px 64px; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
   h1 { font-size: 28px; margin: 0 0 6px; }
-  .role { color: #555; margin: 0 0 28px; line-height: 1.5; }
-  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 36px 0 14px; }
-  .project { margin: 0 0 22px; }
-  .project h3 { font-size: 17px; margin: 0 0 4px; }
-  .project p { margin: 0 0 6px; line-height: 1.55; color: #333; }
+  p { line-height: 1.6; color: #333; }
   a { color: #0b5cad; text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  .links { font-size: 14px; }
-  .links span { color: #999; margin: 0 6px; }
-  footer { margin-top: 48px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
 </style>
 </head>
 <body>
 <main>
   <h1>Daiki Jaafoura</h1>
-  <p class="role">Executive Officer at Glance (InMobi Group), Commerce and Alliances, Japan.<br>
-  I build commerce and partnership businesses in Japan, from 0 to 1 and 1 to 100, and I prototype the AI systems behind that work myself, in Python, and measure them before I trust them.</p>
-
-  <h2>Working prototypes, with real outputs</h2>
-
-  <div class="project">
-    <h3>Multi-agent deliberation pipeline</h3>
-    <p>A LangGraph pipeline with a planner, three fixed-role workers including a designated critic that attacks premises, and a judge. Failure injection and recovery are built in. Measured against a single-agent baseline: higher scores on premise checking, at five times the call cost. Both facts are published.</p>
-    <p class="links"><a href="https://github.com/daikijaaf/multi-agent-langgraph-lab">Repository</a><span>|</span><a href="https://github.com/daikijaaf/multi-agent-langgraph-lab/tree/main/results">Sample output</a></p>
-  </div>
-
-  <div class="project">
-    <h3>Retrieval evaluation lab</h3>
-    <p>BM25, TF-IDF, hybrid search, query rewrite and reranking compared on a labeled question set, with unanswerable questions refused instead of answered from thin air. Retrieval quality, measured rather than assumed.</p>
-    <p class="links"><a href="https://github.com/daikijaaf/rag-eval-lab">Repository</a><span>|</span><a href="https://github.com/daikijaaf/rag-eval-lab/tree/main/sample-output">Sample output</a></p>
-  </div>
-
-  <div class="project">
-    <h3>Browser agent with stopping conditions</h3>
-    <p>A Playwright browser agent that acts toward a goal inside clear limits: explicit stopping conditions, safety gates at purchases, sending and credentials, and a verifier independent of the agent. Run logs and screenshots from real runs, including one goal designed to be impossible, are published.</p>
-    <p class="links"><a href="https://github.com/daikijaaf/browser-agent-lab">Repository</a><span>|</span><a href="https://github.com/daikijaaf/browser-agent-lab/tree/main/sample-output">Sample output</a></p>
-  </div>
-
-  <div class="project">
-    <h3>Goal-driven autonomous baseline agent</h3>
-    <p>An agent that builds and maintains a structured baseline of public information in a fixed workbook. It has no schedule. It starts from a goal and a deadline, derives its plan backwards, connects the dots it collects (quantitative metrics and qualitative coding), builds models with falsifiers, and changes its own sources, rules and thresholds when the gap between goal and current state is large. Every self-change is logged.</p>
-    <p class="links"><a href="https://github.com/daikijaaf/autonomous-baseline-agent">Repository</a></p>
-  </div>
-
-  <h2>Documentation set</h2>
-
-  <div class="project">
-    <h3>From business requirements to technical specifications</h3>
-    <p>A full documentation set for a fictional agent workbench for research and verification teams: BRD, PRD, SDD and TSD, with every requirement traced from business objectives down to technical specifications, designed on the working prototypes above.</p>
-    <p class="links"><a href="https://github.com/daikijaaf/research-verification-workbench">Repository</a></p>
-  </div>
-
-  <h2>Background</h2>
-  <p>ByteDance: TikTok Ads agency partnerships, TikTok Shop Ads, TikTok LIVE creator ecosystem development and growth, Japan P&amp;L and revenue operations. Founder: three companies built, two exits. Earlier: built a cruise business in Japan from zero to US$100M in revenue through a revenue share partnership. Languages: Japanese, English, Arabic, French.</p>
-
-  <footer>All projects run locally with no API key. Results shown are measured outputs of real runs, including where the numbers did not improve. <a href="https://github.com/daikijaaf">github.com/daikijaaf</a></footer>
+  <p>Executive Officer at Glance (InMobi Group), Commerce and Alliances, Japan. I build commerce and partnership businesses in Japan, from 0 to 1 and 1 to 100, and I prototype the AI systems behind that work myself, in Python, and measure them before I trust them.</p>
+  <p><a href="https://github.com/daikijaaf">github.com/daikijaaf</a></p>
 </main>
 </body>
 </html>
