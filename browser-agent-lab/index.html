@@ -21,14 +21,16 @@
 <body>
 <main>
   <h1>Browser agent with stopping conditions and safety gates</h1>
-  <p>A Playwright browser agent that acts toward a goal inside clear limits: a step cap, a token-equivalent budget, a stop after repeated identical failures, safety gates at purchases, sending and credential entry, and a verifier that is independent of the agent. The agent does not grade its own work.</p>
+  <p>A Playwright browser agent that acts toward a goal inside clear limits: a step cap, a token-equivalent budget, a stop after repeated identical failures, a stop when its actions stop changing the page, safety gates at purchases, sending and credential entry, and a verifier that is independent of the agent. The agent does not grade its own work.</p>
   <p style="font-size: 17px; margin: 18px 0;"><strong><a href="demo.html">Live demo: watch the three real runs play back, step by step</a></strong></p>
   <h2>Measured results</h2>
+  <p>Outcomes, in the unit "a goal achievement confirmed by the verifier": 2 outcomes in 2 registered-goal runs, an achievement rate of 100%, at 3.0 steps per outcome.</p>
   <ul>
     <li>Goal A (find a course, open Unit 1): passed in 4 steps, verifier PASS.</li>
     <li>Goal B (find opening hours and closing day): passed in 2 steps, verifier PASS.</li>
-    <li>An impossible goal: stopped after 3 identical failures, with the stop reason recorded, verifier FAIL as expected.</li>
+    <li>An impossible goal, given as free text: stopped after 3 identical failures, with the stop reason recorded, verifier FAIL as expected.</li>
   </ul>
+  <p>Only registered goals can pass: they are the goals that carry exact success criteria, and only they enter the outcome count. A free-text goal has no registered criteria, so the verifier returns FAIL for it by default; the impossible-goal run above is therefore excluded from the outcome count.</p>
   <p>Run logs, step-by-step records and screenshots from these actual runs are in the sample output.</p>
   <p class="links"><a href="https://github.com/daikijaaf/browser-agent-lab">Repository</a><span>|</span><a href="https://github.com/daikijaaf/browser-agent-lab/tree/main/sample-output">Real run output</a></p>
   <footer>Built and measured by Daiki Jaafoura. Runs locally with no API key.</footer>
