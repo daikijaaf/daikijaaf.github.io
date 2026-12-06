@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Ready JP: 日本語サイトのエージェント利用可能性診断</title>
+<meta name="description" content="AI エージェントが日本語のウェブサイトをどれだけ使えるかを、その場で診断するブラウザアプリ。決定的チェック（Python 版と同一の項目・重み）＋任意のブラウザ内 LLM。">
+<style>
+  body { font-family: -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+         margin: 0; color: #1a1a1a; background: #fff; line-height: 1.6; }
+  main { max-width: 960px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 16px; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  h3 { font-size: 15px; margin: 20px 0 8px; }
+  p, li { font-size: 14px; }
+  .sub { color: #555; font-size: 14px; margin: 0 0 8px; }
+  .notice { background: #f6f8fa; border: 1px solid #ddd; padding: 12px 16px; font-size: 13px; margin: 16px 0; }
+  .notice strong { display: block; margin-bottom: 4px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; margin: 20px 0 16px; }
+  .tabs button { font: inherit; font-size: 14px; background: #fff; border: 1px solid #bbb; padding: 7px 14px; cursor: pointer; }
+  .tabs button.active { background: #0b5cad; border-color: #0b5cad; color: #fff; }
+  label { font-size: 14px; display: block; margin: 12px 0 4px; }
+  input[type="url"], input[type="text"], textarea, select {
+    font: inherit; font-size: 14px; width: 100%; box-sizing: border-box;
+    padding: 8px; border: 1px solid #bbb; }
+  textarea { min-height: 140px; font-family: ui-monospace, monospace; font-size: 12px; }
+  button.action { font: inherit; font-size: 14px; background: #0b5cad; color: #fff;
+    border: 1px solid #0b5cad; padding: 8px 18px; cursor: pointer; margin-top: 12px; }
+  button.secondary { background: #fff; color: #1a1a1a; border-color: #bbb; }
+  button[disabled] { opacity: 0.5; cursor: default; }
+  .score { font-size: 40px; font-weight: 700; }
+  .score small { font-size: 16px; color: #555; font-weight: 400; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 12px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { border-bottom: 1px solid #ccc; color: #444; }
+  .st-pass { color: #1c6b2e; font-weight: 600; }
+  .st-partial { color: #9a6a00; font-weight: 600; }
+  .st-fail { color: #a33; font-weight: 600; }
+  .st-unknown { color: #666; font-weight: 600; }
+  .detail { color: #333; }
+  .feedback { color: #555; font-size: 12px; }
+  .sample-list button { display: block; width: 100%; text-align: left; margin: 4px 0; }
+  pre { background: #f6f8fa; border: 1px solid #ddd; padding: 12px; overflow-x: auto;
+        font-size: 12px; white-space: pre-wrap; word-break: break-all; }
+  .llm-box { border: 1px solid #c9a227; background: #fffdf2; padding: 12px 16px; margin: 16px 0; }
+  .hidden { display: none; }
+  footer { margin-top: 48px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+  a { color: #0b5cad; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent-Ready JP</h1>
+  <p class="sub">AI エージェントが日本語のウェブサイトをどれだけ使えるかを診断するアプリです。
+  診断項目と重みは Python 版（agent-ready-jp-lab）と同一で、一般 60 点＋日本語特化 40 点の 100 点満点です。
+  取れない項目は推測で点数を付けず「判定不能」として分母から除きます。</p>
+
+  <div class="notice">
+    <strong>仕様と正直な前提</strong>
+    <ul>
+      <li>URL 診断は CORS（同一生成元ポリシー）の制約を受けます。多くのサイトはブラウザからの直接取得を許可していないため、
+      その場合は自動で「HTML を貼り付けて診断」に切り替わります。ページの HTML ソースを貼れば同じ診断ができます。</li>
+      <li>診断は静的 HTML の範囲です。JavaScript を実行した後の状態は見ていません（それ自体が診断項目 G9 です）。</li>
+      <li>入力した HTML と診断結果は、このブラウザの中だけで処理され、外部に送信されません。
+      ただし URL 診断では対象サイトへ直接アクセスします。また、任意機能のブラウザ内 LLM を使う場合、
+      モデルファイル（約 744MB）を Hugging Face の CDN からダウンロードします。</li>
+      <li>ブラウザ内 LLM の出力は、Python 側の実測結果には含まれていません。LLM の判定は決定的スコアとは分けて表示します。</li>
+    </ul>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button id="tab-url" class="active">URL で診断</button>
+    <button id="tab-paste">HTML を貼り付けて診断</button>
+    <button id="tab-samples">実測済みサンプル</button>
+    <button id="tab-fixtures">フィクスチャ自己診断</button>
+    <button id="tab-llm">ブラウザ内 LLM（任意）</button>
+  </div>
+
+  <section id="panel-url">
+    <label for="url-input">診断する URL（トップページ）</label>
+    <input type="url" id="url-input" placeholder="https://example.jp/">
+    <button class="action" id="url-go">診断する</button>
+    <p id="url-status" class="sub"></p>
+  </section>
+
+  <section id="panel-paste" class="hidden">
+    <label for="paste-base">対象ページの URL（リンク解決用、任意）</label>
+    <input type="url" id="paste-base" placeholder="https://example.jp/">
+    <label for="paste-html">ページの HTML ソース</label>
+    <textarea id="paste-html" placeholder="ブラウザで「ページのソースを表示」してコピーした HTML を貼り付けてください"></textarea>
+    <label for="paste-robots">robots.txt の内容（任意。空なら robots の項目は判定不能になります）</label>
+    <textarea id="paste-robots" style="min-height:70px" placeholder="User-agent: *&#10;Allow: /"></textarea>
+    <label><input type="checkbox" id="paste-robots-404" style="width:auto"> robots.txt は無い（404）</label>
+    <label for="paste-llms">llms.txt</label>
+    <select id="paste-llms">
+      <option value="unknown">不明（判定不能にする）</option>
+      <option value="absent">無い（404）</option>
+      <option value="present">ある（下に内容を貼る）</option>
+    </select>
+    <textarea id="paste-llms-text" style="min-height:70px" class="hidden" placeholder="llms.txt の内容"></textarea>
+    <label for="paste-sitemap">サイトマップ</label>
+    <select id="paste-sitemap">
+      <option value="unknown">不明（判定不能にする）</option>
+      <option value="found">ある</option>
+      <option value="absent">無い</option>
+    </select>
+    <button class="action" id="paste-go">診断する</button>
+  </section>
+
+  <section id="panel-samples" class="hidden">
+    <p class="sub">Python 版で実際に取得・採点した実在サイトの結果です（取得日時と条件は各結果に記録されています）。
+    取得できなかったサイトは失敗としてそのまま載せています。</p>
+    <div class="sample-list" id="sample-list"></div>
+  </section>
+
+  <section id="panel-fixtures" class="hidden">
+    <p class="sub">同梱のフィクスチャ（良い例／悪い例の HTML）をこのブラウザで採点し、Python 側テストと同じ期待値と比べます。
+    JS 移植が壊れていれば、ここで不一致として出ます。</p>
+    <button class="action" id="fixture-good">良い例を診断</button>
+    <button class="action secondary" id="fixture-bad">悪い例を診断</button>
+    <p id="fixture-verdict" class="sub"></p>
+  </section>
+
+  <section id="panel-llm" class="hidden">
+    <div class="llm-box">
+      <strong>ブラウザ内 LLM の読み込みについて（開始前に必ず表示されます）</strong>
+      <ul>
+        <li>モデル: LiquidAI LFM2.5-1.2B-JP-202606-ONNX（日本語対応の小型モデル）。
+        出典: <a href="https://huggingface.co/LiquidAI/LFM2.5-1.2B-JP-202606-ONNX">Hugging Face のモデルページ</a>。
+        ライセンス: LFM Open License v1.0。</li>
+        <li>ダウンロードするファイル: WebGPU 向け量子化版 model_q4f16.onnx、約 744MB。
+        取得元は Hugging Face の CDN です。実行には Transformers.js を CDN から読み込みます。</li>
+        <li>保存先: ブラウザの Cache API（このサイトのキャッシュ領域）。削除方法: 下の「モデルを削除」ボタン、
+        またはブラウザの設定からこのサイトのデータを削除してください。</li>
+        <li>対応環境: Chrome / Edge のデスクトップ版（WebGPU）が主対象です。それ以外の環境は「動作未確認」です
+        （動く・動かないの数値的な根拠は示しません）。</li>
+        <li>役割: LLM は (a) ナビゲーションやラベルの分かりやすさの補助判定と (b) llms.txt 下書きの生成にだけ使います。
+        決定的スコアは LLM なしで完結し、LLM の判定は点数に入れません。</li>
+      </ul>
+      <p id="llm-env" class="sub"></p>
+      <button class="action" id="llm-load">モデルをダウンロードして開始する（約 744MB）</button>
+      <button class="action secondary" id="llm-delete">モデルを削除</button>
+      <p id="llm-status" class="sub"></p>
+      <h3>LLM 補助判定（決定的スコアには含めません）</h3>
+      <p class="sub">先にいずれかの方法で診断を実行すると、そのページの見出し・リンク・フォームラベルを材料に、
+      分かりやすさを LLM が評価します。診断結果が無い場合は実行できません。</p>
+      <button class="action" id="llm-judge" disabled>補助判定を実行</button>
+      <pre id="llm-judge-out" class="hidden"></pre>
+      <h3>llms.txt 下書きの生成（LLM）</h3>
+      <p class="sub">決定的チェック側でも下書きは作れます（診断結果の欄のボタン）。ここでは LLM に要約文を書かせます。
+      どちらも下書きであり、公開前に人の確認が必要です。</p>
+      <button class="action" id="llm-draft" disabled>LLM で下書きを生成</button>
+      <pre id="llm-draft-out" class="hidden"></pre>
+    </div>
+  </section>
+
+  <section id="result" class="hidden">
+    <h2>診断結果</h2>
+    <p><span class="score" id="score-num">–</span> <small id="score-note"></small></p>
+    <div id="llm-note"></div>
+    <table>
+      <thead><tr><th>項目</th><th>区分</th><th>結果</th><th>点</th><th>根拠と改善</th></tr></thead>
+      <tbody id="result-body"></tbody>
+    </table>
+    <button class="action secondary" id="draft-btn">決定的チェックから llms.txt 下書きを作る</button>
+    <pre id="draft-out" class="hidden"></pre>
+  </section>
+
+  <footer>
+    Agent-Ready JP（agent-ready-jp-lab）。診断定義の正本は Python 版 agent_ready_lab/checks.py で、
+    このページの JS はその移植です。ブラウザ内 LLM の出力は Python 側の実測結果には含まれていません。
+  </footer>
+</main>
+<script src="checks.js"></script>
+<script src="samples_data.js"></script>
+<script src="fixtures_data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
