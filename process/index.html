@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Operations record - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  ul { line-height: 1.7; color: #333; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back { font-size: 14px; margin-bottom: 20px; }
+  .loop { margin: 18px 0 6px; line-height: 2.2; }
+  .loop .step { display: inline-block; border: 1px solid #0b5cad; color: #0b5cad; padding: 4px 12px; border-radius: 4px; font-size: 14px; white-space: nowrap; }
+  .loop .arrow { color: #666; padding: 0 4px; }
+  .loop .again { color: #666; font-size: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-top: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { border-bottom: 1px solid #ccc; color: #444; }
+  .scroll { overflow-x: auto; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="../">&larr; All projects</a></p>
+  <h1>Operations record</h1>
+  <p>This page records how the projects on this site are built and changed: who does what, the loop the work follows, the rules a change has to pass, and the change record kept for each repository. It is a record of the operation, not a summary of the projects. Each project's results and numbers live on that project's own page and in its repository, not here.</p>
+
+  <h2>Roles</h2>
+  <ul>
+    <li><strong>Approval: Jeff (Daiki Jaafoura)</strong>, the owner. Sets the requirements, and approves publication, changes to the evaluation side, and any spending.</li>
+    <li><strong>Review: Muse</strong>, an AI agent. Reviews the builder's evaluations and plans against the repositories themselves, adjudicates where they disagree with the record, and verifies test results before anything is published.</li>
+    <li><strong>Building: Claude (Claude Code)</strong>, an AI model. Evaluates the repositories and drafts the implementation plans. The code changes themselves are written by AI agents working under Muse's direction, following the requirements and those plans.</li>
+  </ul>
+
+  <h2>The loop</h2>
+  <div class="loop">
+    <span class="step">Collect data</span><span class="arrow">&rarr;</span>
+    <span class="step">Label</span><span class="arrow">&rarr;</span>
+    <span class="step">Build models</span><span class="arrow">&rarr;</span>
+    <span class="step">Deliver the final result</span><span class="arrow">&rarr;</span>
+    <span class="step">Look at the result and adjust</span><br>
+    <span class="again">&#8635; the adjustment feeds the next round of collection.</span>
+  </div>
+  <p>How each project maps onto the loop:</p>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Project</th><th>Collect data</th><th>Label</th><th>Build models</th><th>Deliver the final result</th><th>Look at the result and adjust</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><a href="../rag-eval-lab/">Retrieval evaluation lab</a></td>
+        <td>Evaluation questions and the corpus they run against are gathered and expanded</td>
+        <td>Chunk-level gold labels: rule-based pre-labels, then a confirmation pass, with disagreements recorded</td>
+        <td>The retrieval pipeline (BM25, TF-IDF, hybrid search, query rewriting, reranking) is built and compared</td>
+        <td>Measured evaluation results, published per retrieval mode</td>
+        <td>Thresholds and modes are adjusted on the tuning split; the confirmation split is kept for final checks</td>
+      </tr>
+      <tr>
+        <td><a href="../multi-agent-langgraph-lab/">Multi-agent deliberation pipeline</a></td>
+        <td>Fixed tasks and their source material are prepared</td>
+        <td>Gold for each task: the required claims, each paired with the passage that supports it</td>
+        <td>The LangGraph pipeline (planner, fixed-role workers, judge) is built</td>
+        <td>Task outputs, with the judge's record</td>
+        <td>The pipeline is revised from the evaluation results and from injected failures</td>
+      </tr>
+      <tr>
+        <td><a href="../browser-agent-lab/">Browser agent lab</a></td>
+        <td>A local practice site and the recorded runs are kept as regression material</td>
+        <td></td>
+        <td>The agent (planner, safety gates, independent verifier) is built</td>
+        <td>Run results, with the outcome accounting</td>
+        <td>Reproduced defects drive the fixes, and the regression tests are re-run</td>
+      </tr>
+      <tr>
+        <td><a href="../autonomous-baseline-agent/">Autonomous baseline agent</a></td>
+        <td>Public feeds are collected on each run</td>
+        <td>Collected items are classified and qualitatively coded under explicit rules</td>
+        <td>Threshold models are generated from the connections between items</td>
+        <td>The workbook, rendered in its fixed format</td>
+        <td>The gap to the target state drives changes to sources, rules and thresholds, all of them logged</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+  <p>A blank cell means the project has no stage corresponding to that step of the loop. It is left blank rather than filled.</p>
+
+  <h2>Guardrails on changes</h2>
+  <ul>
+    <li>A change is adopted only after a per-item regression check against the gold data. Comparing rates alone does not decide.</li>
+    <li>A change that lowers the outcome is not adopted, even if it uses less.</li>
+    <li>A change with the same outcome at a higher cost is not adopted.</li>
+    <li>The safety tests are part of the guardrails: a change that loosens a safety condition is not adopted, even if the outcome improves.</li>
+    <li>Changes to the evaluation side (gold data, scoring code, pass conditions) are kept separate from implementation changes, and always need the owner's approval.</li>
+    <li>Gold data is split into a tuning set and a confirmation set. Final judgments are made on the confirmation set only.</li>
+    <li>Self-changes an agent makes while it runs go through the same regression check. One that fails is rolled back, and the rollback is recorded.</li>
+    <li>Every change is recorded together with the outcome metrics before and after it. Where no record exists for an older change, the record says so; records are not reconstructed afterwards.</li>
+  </ul>
+
+  <h2>Change records</h2>
+  <p>Each repository keeps its own change log as a machine-readable file (<code>changes.json</code>). The counts below were counted from those files on 2026-12-06 and are stated per repository; they are not added together.</p>
+  <ul>
+    <li><a href="https://github.com/daikijaaf/rag-eval-lab/blob/main/changes.json">rag-eval-lab</a>: 8 entries, all dated 2026-12-06. Adopted: 8. Not adopted: 0. Changes made before the log began (the initial build) have no per-change record; the log marks them &#35352;&#24405;&#12394;&#12375; (no record).</li>
+    <li><a href="https://github.com/daikijaaf/multi-agent-langgraph-lab/blob/main/changes.json">multi-agent-langgraph-lab</a>: 6 entries, all dated 2026-12-06. Adopted: 6. Not adopted: 0. Changes made before the log began have no per-change record and are marked the same way.</li>
+    <li><a href="https://github.com/daikijaaf/browser-agent-lab/blob/main/changes.json">browser-agent-lab</a>: 5 entries. Adopted: 4. Not adopted: 0. One of the five entries is itself the no-record entry, covering everything that changed before the log began.</li>
+    <li><a href="https://github.com/daikijaaf/autonomous-baseline-agent/blob/main/changes.json">autonomous-baseline-agent</a>: 6 entries. Five are dated 2026-12-06; the first entry is the no-record entry for the initial build period, before this record existed.</li>
+  </ul>
+
+  <h2>Points taken from others</h2>
+  <ul>
+    <li>From Scale AI: the shape of the loop above (collect, label, evaluate, find and classify the failures, fix them, and evaluate again).</li>
+    <li>From Sierra: judging and charging by a unit of outcome rather than by usage, and having an AI carry the building and the continued improvement of agents.</li>
+    <li>From Steve Jobs' 2005 Stanford commencement address: the idea behind the autonomous baseline agent, that the dots can only be connected when looking backwards.</li>
+  </ul>
+  <p>Only those points were taken. The procedures on this page, and the wording of them, are our own.</p>
+
+  <footer>Operations record for the projects of Daiki Jaafoura. Kept with the projects it describes.</footer>
+</main>
+</body>
+</html>
