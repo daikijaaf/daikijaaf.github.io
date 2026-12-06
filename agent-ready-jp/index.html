@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent-Ready JP - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 720px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  ul { line-height: 1.7; color: #333; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; }
+  td.num, th.num { text-align: right; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .links { margin-top: 28px; font-size: 15px; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Agent-Ready JP: how usable is a Japanese website for AI agents?</h1>
+  <p>AI agents increasingly browse, compare and buy on behalf of users, but websites are built for human eyes. This lab scores how ready a site is for agents, with checks specialized for Japanese websites: furigana fields, postal-code and prefecture form structure, full-width / half-width input constraints, Japanese CAPTCHAs, legacy encodings, and text baked into images. Seventeen checks, weights published, every score reproducible.</p>
+
+  <h2>Measured results (top pages, fetched 2026-12-06)</h2>
+  <table>
+    <tr><th>Site</th><th class="num">Score / 100</th><th class="num">Token overhead</th></tr>
+    <tr><td>freee (JP SaaS)</td><td class="num">77</td><td class="num">7.7x</td></tr>
+    <tr><td>Yahoo! News (JP)</td><td class="num">68</td><td class="num">22.4x</td></tr>
+    <tr><td>Tokyo Metropolitan Government</td><td class="num">66</td><td class="num">28.3x</td></tr>
+    <tr><td>Keio Railway</td><td class="num">62</td><td class="num">6.8x</td></tr>
+    <tr><td>MUFG Bank</td><td class="num">61</td><td class="num">8.2x</td></tr>
+    <tr><td>Yahoo! Shopping (JP)</td><td class="num">56</td><td class="num">63.8x</td></tr>
+    <tr><td>MongoDB (global, reference)</td><td class="num">78</td><td class="num">68.8x</td></tr>
+    <tr><td>Vercel (global, reference)</td><td class="num">89</td><td class="num">155.9x</td></tr>
+  </table>
+  <p>Token overhead is the ratio of the full HTML's approximate token count to the extracted body text's, a proxy for the extra cost an agent pays to use a human-oriented page. Only one of the eight sites (Vercel) had an llms.txt file. Scores are a static-HTML proxy evaluation: no JavaScript rendering, top page only.</p>
+
+  <h2>Try it</h2>
+  <p>The <a href="demo.html">browser app</a> runs the same 17 checks in your browser (paste a page's HTML, or open the measured samples) and can optionally load a Japanese language model (LFM2.5-1.2B-JP, about 744 MB, opt-in) for label-readability judgments and for drafting an agent-facing llms.txt summary. The deterministic score does not depend on the model.</p>
+
+  <div class="links">
+    <p><a href="demo.html">Open the browser app</a></p>
+    <p><a href="https://github.com/daikijaaf/agent-ready-jp-lab">Source and full measurement record on GitHub</a></p>
+    <p><a href="../">All projects</a></p>
+  </div>
+
+  <footer>Built by Daiki Jaafoura. Scores measured 2026-12-06; sites change, scores are a snapshot.</footer>
+</main>
+</body>
+</html>
