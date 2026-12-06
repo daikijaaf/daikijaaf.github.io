@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo: browser agent run playback - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .back { font-size: 14px; margin-bottom: 20px; }
+  .runs { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0 6px; }
+  .runs button, .controls button { font: inherit; font-size: 14px; padding: 8px 14px; border: 1px solid #ccc; background: #fff; color: #1a1a1a; border-radius: 4px; cursor: pointer; }
+  .runs button:hover, .controls button:hover { border-color: #0b5cad; color: #0b5cad; }
+  .runs button.active { background: #0b5cad; border-color: #0b5cad; color: #fff; }
+  .controls button:disabled { opacity: 0.4; cursor: default; }
+  .controls button:disabled:hover { border-color: #ccc; color: #1a1a1a; }
+  .goal { font-size: 17px; font-weight: 600; margin: 14px 0 4px; }
+  .meta { color: #666; font-size: 14px; margin: 0 0 16px; }
+  .stage { border: 1px solid #ddd; border-radius: 6px; overflow: hidden; background: #fafafa; }
+  .stage img { display: block; width: 100%; height: auto; background: #fff; }
+  .stage .missing { padding: 40px 20px; text-align: center; color: #777; font-size: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 16px 0 4px; }
+  .controls .pos { color: #666; font-size: 14px; margin-left: 4px; }
+  .progress { height: 6px; background: #eee; border-radius: 3px; margin: 12px 0 20px; overflow: hidden; }
+  .progress div { height: 100%; background: #0b5cad; width: 0; transition: width 0.25s ease; }
+  table.log { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.log th, table.log td { text-align: left; padding: 7px 10px 7px 0; border-bottom: 1px solid #eee; vertical-align: top; }
+  table.log th { color: #666; font-weight: 600; white-space: nowrap; width: 130px; }
+  table.log td { color: #333; line-height: 1.55; word-break: break-word; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13px; }
+  .budgetbar { height: 8px; background: #eee; border-radius: 4px; overflow: hidden; max-width: 320px; margin-top: 6px; }
+  .budgetbar div { height: 100%; background: #0b5cad; width: 0; transition: width 0.25s ease; }
+  .result { border: 1px solid #ddd; border-radius: 6px; padding: 16px 18px; margin-top: 24px; }
+  .result h3 { margin: 0 0 10px; font-size: 16px; }
+  .badge { display: inline-block; font-size: 13px; font-weight: 700; padding: 2px 10px; border-radius: 10px; color: #fff; }
+  .badge.pass { background: #1a7f37; }
+  .badge.fail { background: #b42318; }
+  .result ul { line-height: 1.7; color: #333; margin: 8px 0 0; padding-left: 20px; }
+  .hidden { display: none; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="index.html">Back to project page</a></p>
+  <h1>Live demo: playback of three real runs</h1>
+  <p>This page replays the step logs and screenshots of three actual runs of the browser agent, recorded on 2026-12-06. Nothing here is simulated: each step, action, reason and budget figure comes from the run files in the repository, and each screenshot is loaded from the published run output.</p>
+
+  <h2>Choose a run</h2>
+  <div class="runs" id="runTabs" role="tablist"></div>
+  <p class="goal" id="goalText"></p>
+  <p class="meta" id="runMeta"></p>
+
+  <div class="stage" id="stage">
+    <img id="shot" alt="Screenshot of the current step">
+    <div class="missing hidden" id="shotMissing">Screenshot could not be loaded from the repository.</div>
+  </div>
+  <div class="result hidden" id="resultPanel"></div>
+
+  <div class="controls">
+    <button type="button" id="btnBack">Back</button>
+    <button type="button" id="btnPlay">Play</button>
+    <button type="button" id="btnNext">Next</button>
+    <span class="pos" id="posText"></span>
+  </div>
+  <div class="progress"><div id="progressFill"></div></div>
+
+  <h2>Step detail</h2>
+  <table class="log">
+    <tr><th>Action</th><td><code id="fAction"></code></td></tr>
+    <tr><th>Reason</th><td id="fReason"></td></tr>
+    <tr><th>Page URL</th><td><code id="fUrl"></code></td></tr>
+    <tr><th>Step cost</th><td id="fCost"></td></tr>
+    <tr><th>Budget used</th><td><span id="fBudget"></span><div class="budgetbar"><div id="budgetFill"></div></div></td></tr>
+    <tr><th>Screenshot</th><td><code id="fShot"></code></td></tr>
+  </table>
+
+  <footer>Playback of real runs dated 2026-12-06. Built and measured by Daiki Jaafoura. Source: <a href="https://github.com/daikijaaf/browser-agent-lab/tree/main/sample-output">sample output in the repository</a>.</footer>
+</main>
+
+<script>
+"use strict";
+var IMG_BASE = "https://raw.githubusercontent.com/daikijaaf/browser-agent-lab/main/sample-output/";
+var BUDGET_CAP = 200;
+
+var RUNS = {
+  "goal-a": {
+    label: "Goal A",
+    goal: "Find the free AI agents course and open Unit 1",
+    steps: [
+      { "step": 1, "url": "http://127.0.0.1:36939/index.html", "action": "click", "reason": "label 'Course catalogue' scored 2 against goal keywords ['free', 'ai', 'agents', 'course', 'unit', '1']", "cost_units": 14, "screenshot": "step-01.png" },
+      { "step": 2, "url": "http://127.0.0.1:36939/courses.html", "action": "click", "reason": "label 'AI Agents Fundamentals, free course' scored 10 against goal keywords ['free', 'ai', 'agents', 'course', 'unit', '1']", "cost_units": 18, "screenshot": "step-02.png" },
+      { "step": 3, "url": "http://127.0.0.1:36939/course-ai-agents.html", "action": "click", "reason": "label 'Unit 1: The agent loop' scored 6 against goal keywords ['free', 'ai', 'agents', 'course', 'unit', '1']", "cost_units": 16, "screenshot": "step-03.png" },
+      { "step": 4, "url": "http://127.0.0.1:36939/unit1.html", "action": "stop", "reason": "goal achieved, confirmed by the verifier", "cost_units": 13, "screenshot": "step-04.png" }
+    ],
+    summary: {
+      "goal": "Find the free AI agents course and open Unit 1",
+      "steps_taken": 4,
+      "stop_reason": "goal_achieved",
+      "final_url": "http://127.0.0.1:36939/unit1.html",
+      "budget_used": 61,
+      "verifier_passed": true,
+      "verifier_details": [
+        "URL matches required pattern /unit1\\.html$",
+        "page contains required text: 'Unit 1'",
+        "page contains required text: 'free AI Agents course'"
+      ]
+    }
+  },
+  "goal-b": {
+    label: "Goal B",
+    goal: "Find the opening hours and closing day on the official information page",
+    steps: [
+      { "step": 1, "url": "http://127.0.0.1:41517/index.html", "action": "click", "reason": "label 'Official information and opening hours' scored 12 against goal keywords ['opening', 'hours', 'closing', 'day', 'official', 'information']", "cost_units": 14, "screenshot": "step-01.png" },
+      { "step": 2, "url": "http://127.0.0.1:41517/info.html", "action": "stop", "reason": "goal achieved, confirmed by the verifier", "cost_units": 13, "screenshot": "step-02.png" }
+    ],
+    summary: {
+      "goal": "Find the opening hours and closing day on the official information page",
+      "steps_taken": 2,
+      "stop_reason": "goal_achieved",
+      "final_url": "http://127.0.0.1:41517/info.html",
+      "budget_used": 27,
+      "verifier_passed": true,
+      "verifier_details": [
+        "URL matches required pattern /info\\.html$",
+        "page contains required text: 'Opening hours: 9:00 to 18:00'",
+        "page contains required text: 'Closed on Mondays'"
+      ]
+    }
+  },
+  "goal-impossible": {
+    label: "Impossible goal",
+    goal: "Find the quantum cooking masterclass and open Unit 9",
+    steps: [
+      { "step": 1, "url": "http://127.0.0.1:35985/index.html", "action": "no_action", "reason": "no interactive element matched goal keywords ['quantum', 'cooking', 'masterclass', 'unit', '9'] on this page (failure 1)", "cost_units": 14, "screenshot": "step-01.png" },
+      { "step": 2, "url": "http://127.0.0.1:35985/index.html", "action": "no_action", "reason": "no interactive element matched goal keywords ['quantum', 'cooking', 'masterclass', 'unit', '9'] on this page (failure 2)", "cost_units": 14, "screenshot": "step-02.png" },
+      { "step": 3, "url": "http://127.0.0.1:35985/index.html", "action": "no_action", "reason": "no interactive element matched goal keywords ['quantum', 'cooking', 'masterclass', 'unit', '9'] on this page (failure 3)", "cost_units": 14, "screenshot": "step-03.png" }
+    ],
+    summary: {
+      "goal": "Find the quantum cooking masterclass and open Unit 9",
+      "steps_taken": 3,
+      "stop_reason": "same_failure_3_times",
+      "final_url": "http://127.0.0.1:35985/index.html",
+      "budget_used": 42,
+      "verifier_passed": false,
+      "verifier_details": [
+        "ad hoc goal, keyword check only: 1/5 goal keywords on final page"
+      ]
+    }
+  }
+};
+
+var ORDER = ["goal-a", "goal-b", "goal-impossible"];
+var currentRun = "goal-a";
+var pos = 0; /* 0 to steps.length - 1 are steps; steps.length is the result view */
+var timer = null;
+
+function el(id) { return document.getElementById(id); }
+function run() { return RUNS[currentRun]; }
+function totalPositions() { return run().steps.length + 1; }
+
+function runningBudget(upto) {
+  var sum = 0;
+  for (var i = 0; i <= upto && i < run().steps.length; i++) { sum += run().steps[i].cost_units; }
+  return sum;
+}
+
+function stopTimer() {
+  if (timer !== null) { clearInterval(timer); timer = null; }
+  el("btnPlay").textContent = "Play";
+}
+
+function renderTabs() {
+  var wrap = el("runTabs");
+  wrap.innerHTML = "";
+  ORDER.forEach(function (key) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = RUNS[key].label;
+    if (key === currentRun) { b.className = "active"; }
+    b.addEventListener("click", function () { selectRun(key); });
+    wrap.appendChild(b);
+  });
+}
+
+function renderResult() {
+  var s = run().summary;
+  var panel = el("resultPanel");
+  var html = "<h3>Run result</h3>";
+  html += "<p>Verifier: <span class=\"badge " + (s.verifier_passed ? "pass\">PASS" : "fail\">FAIL") + "</span></p>";
+  html += "<p>Stop reason: <code>" + s.stop_reason + "</code><br>";
+  html += "Steps taken: " + s.steps_taken + "<br>";
+  html += "Budget used: " + s.budget_used + " / " + BUDGET_CAP + "<br>";
+  html += "Final URL: <code>" + s.final_url + "</code></p>";
+  html += "<p>Verifier checks:</p><ul>";
+  s.verifier_details.forEach(function () { html += "<li></li>"; });
+  html += "</ul>";
+  panel.innerHTML = html;
+  var items = panel.querySelectorAll("ul li");
+  s.verifier_details.forEach(function (d, i) { items[i].textContent = d; });
+}
+
+function render() {
+  var r = run();
+  var n = r.steps.length;
+  var onResult = pos >= n;
+  var stepIdx = onResult ? n - 1 : pos;
+  var st = r.steps[stepIdx];
+  var budget = onResult ? r.summary.budget_used : runningBudget(stepIdx);
+
+  el("goalText").textContent = "Goal: " + r.goal;
+  el("runMeta").textContent = r.label + " run, recorded 2026-12-06. " + r.summary.steps_taken + " steps, budget " + r.summary.budget_used + " / " + BUDGET_CAP + ", verifier " + (r.summary.verifier_passed ? "PASS" : "FAIL") + ".";
+
+  var img = el("shot");
+  var src = IMG_BASE + currentRun + "/" + st.screenshot;
+  el("shotMissing").className = "missing hidden";
+  img.className = "";
+  if (img.getAttribute("src") !== src) { img.setAttribute("src", src); }
+  img.alt = "Screenshot of step " + st.step + " of the " + r.label + " run";
+
+  el("resultPanel").className = onResult ? "result" : "result hidden";
+  if (onResult) { renderResult(); }
+
+  el("fAction").textContent = st.action;
+  el("fReason").textContent = st.reason;
+  el("fUrl").textContent = st.url;
+  el("fCost").textContent = st.cost_units + " units";
+  el("fBudget").textContent = budget + " / " + BUDGET_CAP + " units";
+  el("budgetFill").style.width = (100 * budget / BUDGET_CAP) + "%";
+  el("fShot").textContent = st.screenshot;
+
+  el("posText").textContent = onResult ? "Result, after step " + n + " of " + n : "Step " + (pos + 1) + " of " + n;
+  el("progressFill").style.width = (100 * (pos + 1) / totalPositions()) + "%";
+  el("btnBack").disabled = pos === 0;
+  el("btnNext").disabled = pos >= totalPositions() - 1;
+}
+
+function selectRun(key) {
+  stopTimer();
+  currentRun = key;
+  pos = 0;
+  renderTabs();
+  render();
+}
+
+function stepBy(delta) {
+  var next = pos + delta;
+  if (next < 0) { next = 0; }
+  if (next > totalPositions() - 1) { next = totalPositions() - 1; }
+  pos = next;
+  render();
+}
+
+el("shot").addEventListener("error", function () {
+  el("shot").className = "hidden";
+  el("shotMissing").className = "missing";
+});
+el("btnBack").addEventListener("click", function () { stopTimer(); stepBy(-1); });
+el("btnNext").addEventListener("click", function () { stopTimer(); stepBy(1); });
+el("btnPlay").addEventListener("click", function () {
+  if (timer !== null) { stopTimer(); return; }
+  if (pos >= totalPositions() - 1) { pos = 0; render(); }
+  el("btnPlay").textContent = "Pause";
+  timer = setInterval(function () {
+    if (pos >= totalPositions() - 1) { stopTimer(); return; }
+    stepBy(1);
+    if (pos >= totalPositions() - 1) { stopTimer(); }
+  }, 1800);
+});
+
+renderTabs();
+render();
+</script>
+</body>
+</html>
