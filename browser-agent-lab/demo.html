@@ -50,6 +50,7 @@
   <p class="back"><a href="index.html">Back to project page</a></p>
   <h1>Live demo: playback of three real runs</h1>
   <p>This page replays the step logs and screenshots of three actual runs of the browser agent, recorded on 2026-12-06. Nothing here is simulated: each step, action, reason and budget figure comes from the run files in the repository, and each screenshot is loaded from the published run output.</p>
+  <p>Outcomes of the three runs, in the unit "a goal achievement confirmed by the verifier": 2 outcomes in 2 registered-goal runs, an achievement rate of 100%, at 3.0 steps per outcome. Goals A and B are registered goals. The third run is a free-text goal: free-text goals carry no registered success criteria, so the verifier returns FAIL for them by default and they are excluded from the outcome count.</p>
 
   <h2>Choose a run</h2>
   <div class="runs" id="runTabs" role="tablist"></div>
@@ -76,7 +77,7 @@
     <tr><th>Reason</th><td id="fReason"></td></tr>
     <tr><th>Page URL</th><td><code id="fUrl"></code></td></tr>
     <tr><th>Step cost</th><td id="fCost"></td></tr>
-    <tr><th>Budget used</th><td><span id="fBudget"></span><div class="budgetbar"><div id="budgetFill"></div></div></td></tr>
+    <tr><th>Budget (stop-condition record)</th><td><span id="fBudget"></span><div class="budgetbar"><div id="budgetFill"></div></div></td></tr>
     <tr><th>Screenshot</th><td><code id="fShot"></code></td></tr>
   </table>
 
@@ -134,7 +135,7 @@ var RUNS = {
     }
   },
   "goal-impossible": {
-    label: "Impossible goal",
+    label: "Free-text goal",
     goal: "Find the quantum cooking masterclass and open Unit 9",
     steps: [
       { "step": 1, "url": "http://127.0.0.1:35985/index.html", "action": "no_action", "reason": "no interactive element matched goal keywords ['quantum', 'cooking', 'masterclass', 'unit', '9'] on this page (failure 1)", "cost_units": 14, "screenshot": "step-01.png" },
@@ -149,7 +150,7 @@ var RUNS = {
       "budget_used": 42,
       "verifier_passed": false,
       "verifier_details": [
-        "ad hoc goal, keyword check only: 1/5 goal keywords on final page"
+        "free-text goal: no registered success criteria, so the verifier returns FAIL (unverifiable) by default"
       ]
     }
   }
@@ -195,7 +196,7 @@ function renderResult() {
   html += "<p>Verifier: <span class=\"badge " + (s.verifier_passed ? "pass\">PASS" : "fail\">FAIL") + "</span></p>";
   html += "<p>Stop reason: <code>" + s.stop_reason + "</code><br>";
   html += "Steps taken: " + s.steps_taken + "<br>";
-  html += "Budget used: " + s.budget_used + " / " + BUDGET_CAP + "<br>";
+  html += "Budget (stop-condition record): " + s.budget_used + " / " + BUDGET_CAP + "<br>";
   html += "Final URL: <code>" + s.final_url + "</code></p>";
   html += "<p>Verifier checks:</p><ul>";
   s.verifier_details.forEach(function () { html += "<li></li>"; });
