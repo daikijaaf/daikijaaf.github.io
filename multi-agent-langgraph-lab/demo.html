@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live demo: multi-agent deliberation pipeline - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 10px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 32px 0 12px; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .notice { border: 1px solid #ddd; border-left: 3px solid #0b5cad; background: #f7f9fb; padding: 12px 16px; margin: 20px 0 8px; font-size: 14px; color: #333; line-height: 1.6; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 20px 0 6px; }
+  button { font: inherit; font-size: 14px; padding: 7px 16px; border: 1px solid #bbb; background: #fff; color: #1a1a1a; border-radius: 4px; cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #0b5cad; color: #0b5cad; }
+  button:disabled { opacity: 0.4; cursor: default; }
+  button.primary { background: #0b5cad; border-color: #0b5cad; color: #fff; }
+  button.primary:hover:not(:disabled) { background: #094e8f; color: #fff; }
+  .toggle { display: flex; gap: 0; margin: 16px 0 4px; border: 1px solid #bbb; border-radius: 4px; overflow: hidden; width: fit-content; }
+  .toggle button { border: 0; border-radius: 0; padding: 8px 16px; }
+  .toggle button.active { background: #0b5cad; color: #fff; }
+  .toggle button + button { border-left: 1px solid #bbb; }
+  .stages { display: flex; flex-wrap: wrap; gap: 6px; margin: 18px 0 14px; padding: 0; list-style: none; }
+  .stages li { font-size: 13px; padding: 5px 12px; border: 1px solid #ddd; border-radius: 999px; color: #888; background: #fafafa; }
+  .stages li.done { color: #333; border-color: #bbb; background: #fff; }
+  .stages li.current { color: #fff; background: #0b5cad; border-color: #0b5cad; }
+  .stages li.failed { color: #8a1f1f; border-color: #d8a7a7; background: #fdf3f3; }
+  .panel { border: 1px solid #ddd; border-radius: 6px; padding: 18px 20px; min-height: 220px; background: #fff; }
+  .panel h3 { margin: 0 0 4px; font-size: 17px; }
+  .panel .meta { font-size: 13px; color: #777; margin: 0 0 12px; }
+  .panel pre { white-space: pre-wrap; word-wrap: break-word; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13px; line-height: 1.65; color: #222; margin: 0; }
+  .panel .verdict { font-size: 20px; font-weight: 600; margin: 0 0 10px; }
+  .panel .verdict.degraded { color: #8a1f1f; }
+  .progress { font-size: 13px; color: #777; margin: 10px 2px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; margin: 6px 0 4px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #e5e5e5; vertical-align: top; }
+  th { color: #555; font-weight: 600; border-bottom: 1px solid #ccc; }
+  td.num, th.num { text-align: right; white-space: nowrap; }
+  .summary { font-size: 14px; color: #333; line-height: 1.6; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Live demo: multi-agent deliberation pipeline</h1>
+  <p>A step-through playback of the recorded runs of a LangGraph pipeline in Python: a Planner, three Workers with fixed roles (Research, Analysis, Critique), and a Judge, with explicit failure recovery.</p>
+  <div class="notice">Playback of a real recorded run (2026-12-06). The pipeline itself runs locally in Python; this page replays its actual output.</div>
+
+  <div class="toggle" role="group" aria-label="Run selection">
+    <button id="tabNormal" class="active" type="button">Recorded run: Judge 9/9</button>
+    <button id="tabFailure" type="button">Failure injection: Judge 7/9</button>
+  </div>
+  <p class="progress" id="runTask"></p>
+
+  <div class="controls">
+    <button id="btnRun" class="primary" type="button">Run</button>
+    <button id="btnBack" type="button">Back</button>
+    <button id="btnNext" type="button">Next</button>
+    <button id="btnReset" type="button">Reset</button>
+  </div>
+  <ol class="stages" id="stageList"></ol>
+  <div class="panel" id="panel"></div>
+  <p class="progress" id="progress"></p>
+
+  <h2>Six-task comparison</h2>
+  <p class="summary">Scores come from the neutral scorer in evaluate.py, not from the pipeline Judge. Multi-agent mean 10.0/10 at 5.0 call equivalents per task, against a single-agent baseline at 8.83/10 and 1.0 call per task. Completion rate was 1.0 for both modes; total calls were 30 (multi-agent) and 6 (single agent).</p>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Task</th><th class="num">Multi score</th><th class="num">Multi calls</th><th class="num">Single score</th><th class="num">Single calls</th></tr>
+    </thead>
+    <tbody id="comparisonBody"></tbody>
+  </table>
+
+  <footer>Built and measured by Daiki Jaafoura. Runs locally with no API key. <a href="index.html">Back to project page</a></footer>
+</main>
+
+<script>
+"use strict";
+
+var RUNS = {
+  normal: {
+    label: "Recorded run",
+    task: "Task: How does hybrid search improve retrieval in a RAG system, and what trade-offs does it introduce?",
+    stages: [
+      {
+        name: "Planner",
+        meta: "Run log, first entry. Command: python -m multi_agent_lab run \"How does hybrid search improve retrieval in a RAG system, and what trade-offs does it introduce?\" --criteria \"hybrid search,retrieval quality,trade-offs\"",
+        text: "planner: criteria fixed as ['hybrid search', 'retrieval quality', 'trade-offs']"
+      },
+      {
+        name: "Research worker",
+        meta: "Run log: worker research: attempt 1 succeeded. Final output, Research section.",
+        text: "Retrieved 3 passage(s) for the task.\n- [source: rag_overview.txt#1] The quality of a RAG system is bounded by retrieval. If the retriever returns the wrong passages, the generator cannot recover the missing facts. This is why RAG engineering focuses on the retrieval pipeline first: chunking, embedding choice, search method, and reranking all change what the model gets to see.\n- [source: hybrid_search.txt#1] Combining both result lists usually improves retrieval quality, measured as higher recall at k on evaluation sets. The standard way to merge the lists is reciprocal rank fusion, which scores each document by its ranks in both lists. Hybrid search is the default architecture in most production retrieval systems because the improvement is consistent across domains.\n- [source: hybrid_search.txt#0] Hybrid search combines two retrieval methods: keyword search such as BM25, which matches exact terms, and vector search, which matches semantic similarity between embeddings. Each method misses different documents. Keyword search finds rare names and codes that embeddings blur, while vector search finds paraphrases that share no exact words with the query."
+      },
+      {
+        name: "Analysis worker",
+        meta: "Run log: worker analysis: attempt 1 succeeded. Final output, Analysis section.",
+        text: "Analysis against the task criteria:\n- Criterion 'hybrid search': addressed. Evidence [source: rag_overview.txt#1] discusses hybrid search directly.\n- Criterion 'retrieval quality': addressed. Evidence [source: rag_overview.txt#1] discusses retrieval quality directly.\n- Criterion 'trade-offs': addressed. Evidence [source: hybrid_search.txt#2] discusses trade-offs directly."
+      },
+      {
+        name: "Critique worker",
+        meta: "Run log: worker critique: attempt 1 succeeded. Final output, Critique section.",
+        text: "Premise check (attacks only, no supporting evidence collected):\n- Premise challenge 1: The task uses 'improve' but names no baseline and no metric, so the improvement claim is unproven as stated.\n- Premise challenge 2: The criterion 'hybrid search' is treated as measurable, but the task states no measurement method and no threshold for it."
+      },
+      {
+        name: "Judge",
+        meta: "Run log entries and final output, Judge verdict section.",
+        verdict: "Rubric total: 9/9.",
+        text: "Judge: total rubric score 9/9.\nJudge: research: completeness=pass, citations=pass, structure=pass.\nJudge: analysis: completeness=pass, coverage=pass, structure=pass.\nJudge: critique: premise_check=pass, attacks_only=pass, specificity=pass.\n\nWorker attempts: {'analysis': 1, 'critique': 1, 'research': 1}. Model-call equivalents used: 5."
+      }
+    ]
+  },
+  failure: {
+    label: "Failure-injection run",
+    task: "Task: What stopping conditions should a browser agent have, and why do they matter for cost?",
+    stages: [
+      {
+        name: "Planner",
+        meta: "Run log, first entry.",
+        text: "planner: criteria fixed as ['stopping conditions', 'browser agent', 'token budget']"
+      },
+      {
+        name: "Research worker",
+        meta: "Run log: worker research: attempt 1 succeeded. Final output, Research section.",
+        text: "Retrieved 3 passage(s) for the task.\n- [source: agents.txt#1] Agents need explicit stopping conditions. Common ones are: the goal is verified as met, a maximum number of steps is reached, the same failure repeats a set number of times, or a token or cost budget is exhausted. Without stopping conditions, a failing agent keeps consuming tokens and can loop indefinitely.\n- [source: browser_agents.txt#1] Browser agents fail in characteristic ways: pages change layout, elements load slowly, and sites block automated traffic. Stopping conditions are therefore part of the design: a maximum step count, a limit on repeated identical failures, and a token budget per run. Every step should be logged with its action and reasoning so a failed run can be replayed and diagnosed.\n- [source: browser_agents.txt#2] Safety boundaries matter because a browser agent acts in the real world. A common rule is to stop before any irreversible action, such as a purchase, a payment, a reservation, or sending a message, and to restrict the agent to an allowlist of domains for the task."
+      },
+      {
+        name: "Analysis worker",
+        meta: "Run log: worker analysis: attempt 1 succeeded. Final output, Analysis section.",
+        text: "Analysis against the task criteria:\n- Criterion 'stopping conditions': addressed. Evidence [source: agents.txt#1] discusses stopping conditions directly.\n- Criterion 'browser agent': addressed. Evidence [source: agents.txt#1] discusses browser agent directly.\n- Criterion 'token budget': addressed. Evidence [source: agents.txt#1] discusses token budget directly."
+      },
+      {
+        name: "Critique worker",
+        failed: true,
+        meta: "Critique was forced to fail. Run log recovery entries, then the degraded output from the final output, Critique section.",
+        text: "worker critique: attempt 1 FAILED (injected failure in worker 'critique' (attempt 1))\nworker critique: attempt 2 FAILED (injected failure in worker 'critique' (attempt 2))\nworker critique: running in DEGRADED mode after 2 failures\n\nDEGRADED critique output. Premise challenge 1: the task statement was not fully checked; its premises are unverified."
+      },
+      {
+        name: "Judge",
+        meta: "Run log entries and final output, Judge verdict section.",
+        verdict: "Rubric total: 7/9.",
+        degraded: true,
+        text: "Judge: total rubric score 7/9.\nJudge: research: completeness=pass, citations=pass, structure=pass.\nJudge: analysis: completeness=pass, coverage=pass, structure=pass.\nJudge: critique: premise_check=FAIL, attacks_only=pass, specificity=FAIL.\nJudge: DEGRADED. Worker 'critique' ran in degraded mode. Missing: full premise attack (degraded run produced one generic premise note only).\n\nDEGRADED: worker 'critique' ran in degraded mode. Missing: full premise attack (degraded run produced one generic premise note only).\nWorker attempts: {'analysis': 1, 'critique': 3, 'research': 1}. Model-call equivalents used: 7."
+      }
+    ]
+  }
+};
+
+var COMPARISON = [
+  { n: 1, task: "How does hybrid search improve retrieval in a RAG system, and what trade-offs does it introduce?", multiScore: "10.0", multiCalls: 5, singleScore: "8.0", singleCalls: 1 },
+  { n: 2, task: "Why is reranking used after initial retrieval, and how is its effect measured?", multiScore: "10.0", multiCalls: 5, singleScore: "9.0", singleCalls: 1 },
+  { n: 3, task: "What stopping conditions should a browser agent have, and why do they matter for cost?", multiScore: "10.0", multiCalls: 5, singleScore: "9.0", singleCalls: 1 },
+  { n: 4, task: "How does query rewriting change retrieval results, and when can it hurt precision?", multiScore: "10.0", multiCalls: 5, singleScore: "9.0", singleCalls: 1 },
+  { n: 5, task: "What does a checkpointer do in a LangGraph application, and when is recovery needed?", multiScore: "10.0", multiCalls: 5, singleScore: "9.0", singleCalls: 1 },
+  { n: 6, task: "How should chunking choices be evaluated in a document retrieval system?", multiScore: "10.0", multiCalls: 5, singleScore: "9.0", singleCalls: 1 }
+];
+
+var mode = "normal";
+var step = -1; // -1 means nothing played yet
+var timer = null;
+
+var panel = document.getElementById("panel");
+var stageList = document.getElementById("stageList");
+var progress = document.getElementById("progress");
+var runTask = document.getElementById("runTask");
+var btnRun = document.getElementById("btnRun");
+var btnBack = document.getElementById("btnBack");
+var btnNext = document.getElementById("btnNext");
+var btnReset = document.getElementById("btnReset");
+var tabNormal = document.getElementById("tabNormal");
+var tabFailure = document.getElementById("tabFailure");
+
+function stopTimer() {
+  if (timer !== null) { clearInterval(timer); timer = null; }
+  btnRun.textContent = "Run";
+}
+
+function render() {
+  var run = RUNS[mode];
+  runTask.textContent = run.task;
+  stageList.innerHTML = "";
+  run.stages.forEach(function (stage, i) {
+    var li = document.createElement("li");
+    li.textContent = (i + 1) + ". " + stage.name;
+    if (i < step) { li.className = stage.failed ? "done failed" : "done"; }
+    if (i === step) { li.className = stage.failed ? "current failed" : "current"; }
+    stageList.appendChild(li);
+  });
+  if (step < 0) {
+    panel.innerHTML = "";
+    var h = document.createElement("h3");
+    h.textContent = run.label;
+    var p = document.createElement("p");
+    p.className = "meta";
+    p.textContent = "Press Run to play the recording automatically, or use Next to step through it one stage at a time.";
+    panel.appendChild(h);
+    panel.appendChild(p);
+    progress.textContent = "Stage 0 of " + run.stages.length;
+  } else {
+    var stage = run.stages[step];
+    panel.innerHTML = "";
+    var title = document.createElement("h3");
+    title.textContent = stage.name;
+    var meta = document.createElement("p");
+    meta.className = "meta";
+    meta.textContent = stage.meta;
+    panel.appendChild(title);
+    panel.appendChild(meta);
+    if (stage.verdict) {
+      var v = document.createElement("p");
+      v.className = stage.degraded ? "verdict degraded" : "verdict";
+      v.textContent = stage.verdict;
+      panel.appendChild(v);
+    }
+    var pre = document.createElement("pre");
+    pre.textContent = stage.text;
+    panel.appendChild(pre);
+    progress.textContent = "Stage " + (step + 1) + " of " + run.stages.length + ": " + stage.name;
+  }
+  btnBack.disabled = step < 0;
+  btnNext.disabled = step >= run.stages.length - 1;
+}
+
+function setMode(nextMode) {
+  stopTimer();
+  mode = nextMode;
+  step = -1;
+  tabNormal.className = mode === "normal" ? "active" : "";
+  tabFailure.className = mode === "failure" ? "active" : "";
+  render();
+}
+
+btnRun.addEventListener("click", function () {
+  if (timer !== null) { stopTimer(); return; }
+  if (step >= RUNS[mode].stages.length - 1) { step = -1; }
+  btnRun.textContent = "Pause";
+  timer = setInterval(function () {
+    if (step < RUNS[mode].stages.length - 1) {
+      step += 1;
+      render();
+    }
+    if (step >= RUNS[mode].stages.length - 1) { stopTimer(); }
+  }, 1800);
+  if (step < RUNS[mode].stages.length - 1) { step += 1; render(); }
+  if (step >= RUNS[mode].stages.length - 1) { stopTimer(); }
+});
+
+btnNext.addEventListener("click", function () {
+  stopTimer();
+  if (step < RUNS[mode].stages.length - 1) { step += 1; render(); }
+});
+btnBack.addEventListener("click", function () {
+  stopTimer();
+  if (step > -1) { step -= 1; render(); }
+});
+btnReset.addEventListener("click", function () {
+  stopTimer();
+  step = -1;
+  render();
+});
+tabNormal.addEventListener("click", function () { setMode("normal"); });
+tabFailure.addEventListener("click", function () { setMode("failure"); });
+
+var tbody = document.getElementById("comparisonBody");
+COMPARISON.forEach(function (row) {
+  var tr = document.createElement("tr");
+  [String(row.n), row.task, row.multiScore, String(row.multiCalls), row.singleScore, String(row.singleCalls)].forEach(function (cell, i) {
+    var td = document.createElement("td");
+    td.textContent = cell;
+    if (i >= 2) { td.className = "num"; }
+    tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+});
+
+render();
+</script>
+</body>
+</html>

@@ -14,6 +14,8 @@
   a { color: #0b5cad; text-decoration: none; }
   a:hover { text-decoration: underline; }
   .links { margin-top: 28px; font-size: 15px; }
+  .demo-link { display: inline-block; margin: 18px 0 4px; padding: 10px 20px; background: #0b5cad; color: #fff; font-size: 15px; font-weight: 600; border-radius: 4px; }
+  .demo-link:hover { background: #094e8f; text-decoration: none; }
   .links span { color: #999; margin: 0 6px; }
   footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
 </style>
@@ -22,11 +24,12 @@
 <main>
   <h1>Multi-agent deliberation pipeline</h1>
   <p>A small, runnable LangGraph pipeline in Python: a Planner, three parallel Workers with fixed roles, and a Judge, with explicit failure recovery. One of the workers is a designated critic whose only job is to attack the premises of the other workers' output before the Judge scores it.</p>
-  <h2>Measured results</h2>
+  <p><a class="demo-link" href="demo.html">Live demo: step through the recorded run</a></p>
+  <h2>Recorded results</h2>
   <ul>
     <li>Single run: all workers passed on the first attempt, Judge 9/9.</li>
     <li>Failure injection: with the Critique worker forced to fail, the run degraded in a controlled way and still completed, Judge 7/9.</li>
-    <li>Six-task comparison: multi-agent mean 10.0/10 at 5.0 call equivalents per task, against a single-agent baseline at 8.83/10 and 1.0 call. The edge came from premise checking. The cost was five times higher. Both facts are published in the repository.</li>
+    <li>Six-task comparison: multi-agent mean 10.0/10 at 5.0 call equivalents per task, against a single-agent template at 8.83/10 and 1.0 call, and the numbers reproduce exactly on re-runs. The comparison is structural, not a measured effect of role separation: it compares two templates, the single-agent template's critique output is a single fixed line, and the rubric awards premise-check points by count, so the gap follows from the templates' construction. The cost was five times higher. Both the numbers and this limit are published in the repository.</li>
   </ul>
   <p class="links"><a href="https://github.com/daikijaaf/multi-agent-langgraph-lab">Repository</a><span>|</span><a href="https://github.com/daikijaaf/multi-agent-langgraph-lab/tree/main/results">Real run output</a></p>
   <footer>Built and measured by Daiki Jaafoura. Runs locally with no API key.</footer>
