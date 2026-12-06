@@ -21,13 +21,13 @@
 <body>
 <main>
   <h1>Retrieval evaluation lab</h1>
-  <p>A retrieval lab that compares BM25, TF-IDF vector search, hybrid search, query rewriting and reranking on a labeled question set of 40 questions, including questions that cannot be answered from the corpus and must be refused.</p>
+  <p>A retrieval lab that compares BM25, TF-IDF vector search, hybrid search, query rewriting and reranking on a labeled question set of 52 questions (41 answerable, 11 that cannot be answered from the corpus and must be refused).</p>
   <p style="margin: 18px 0; padding: 12px 14px; border: 1px solid #0b5cad; border-radius: 4px;"><strong><a href="demo.html">Live demo</a></strong>: run the retrieval in your browser. Search the real 12 document corpus with all five modes and see the refusal behaviour on questions the corpus cannot answer.</p>
   <h2>Measured results</h2>
   <ul>
-    <li>Recall@5 was 1.000 for all five modes on this corpus.</li>
-    <li>MRR was 1.000 for BM25, TF-IDF and hybrid, and 0.986 for the two modes with query rewriting: the rewrite slightly hurt on this corpus, and that is reported as measured.</li>
-    <li>Unanswerable questions were handled correctly in all modes: refused, not answered from thin air.</li>
+    <li>Recall@5 was 1.000 for all five modes on this corpus, so it does not discriminate between them.</li>
+    <li>MRR was 1.000 for BM25, TF-IDF and hybrid, and 0.988 for the two modes with query rewriting: the rewrite slightly hurt on this corpus, and that is reported as measured.</li>
+    <li>Unanswerable questions were handled only in part: the BM25 based modes refused 4 of 11 (0.364) and TF-IDF refused 6 of 11 (0.545). No threshold separates the two groups cleanly on this set.</li>
   </ul>
   <p class="links"><a href="https://github.com/daikijaaf/rag-eval-lab">Repository</a><span>|</span><a href="https://github.com/daikijaaf/rag-eval-lab/tree/main/sample-output">Real run output</a></p>
   <footer>Built and measured by Daiki Jaafoura. Runs locally with no API key.</footer>
