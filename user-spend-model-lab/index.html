@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User spend model lab - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 36px 0 12px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .label { font-size: 14px; color: #555; margin: 0 0 4px; }
+  .back { font-size: 14px; margin-bottom: 18px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+  .stat { border: 1px solid #ddd; padding: 10px 14px; min-width: 120px; }
+  .stat .n { font-size: 22px; font-weight: 600; display: block; }
+  .stat .t { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.05em; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-bottom: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { border-bottom: 1px solid #ccc; color: #444; white-space: nowrap; }
+  td.num, th.num { text-align: right; }
+  .note { font-size: 13px; color: #666; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+  main { max-width: 720px; padding: 48px 20px 64px; }
+  .links { margin-top: 28px; font-size: 15px; }
+  .links span { color: #999; margin: 0 6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>User spend model: a taxonomy of monthly time and money</h1>
+  <p>A taxonomy and model of how users spend time and money on purchases each month, tangible and intangible alike. Purchases are classified by what was bought, by the channel they were bought through, and by time: minutes spent buying, kept separate from minutes spent using. Recurring contracts are classified first, by design, so the money that leaves every month without the buyer operating anything is visible on its own.</p>
+  <p style="font-size: 17px; margin: 18px 0;"><strong><a href="demo.html">Live demo: the monthly model for three personas</a></strong></p>
+  <h2>Measured results</h2>
+  <p>Outcome unit: a purchase record correctly classified and aggregated into the monthly model. On the 60-record gold set the classifier scored 60 of 60 on both axes (gold labels are generator-side, not human-confirmed; stated in the repository). Across all 338 synthetic records, 337 were classified and 1 (a gift card) was left unclassified because the taxonomy has no rule for it.</p>
+  <p class="links"><a href="https://github.com/daikijaaf/user-spend-model-lab">Repository</a></p>
+  <footer>Built and measured by Daiki Jaafoura. Runs locally with no API key.</footer>
+</main>
+</body>
+</html>

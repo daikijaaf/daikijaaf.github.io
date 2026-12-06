@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>User spend model: where the month's time and money go - Daiki Jaafoura</title>
+<style>
+  body { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; margin: 0; color: #1a1a1a; background: #fff; }
+  main { max-width: 900px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 8px; }
+  p { line-height: 1.6; color: #333; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: 0.06em; color: #666; border-bottom: 1px solid #ddd; padding-bottom: 6px; margin: 36px 0 12px; }
+  h3 { font-size: 16px; margin: 22px 0 8px; }
+  a { color: #0b5cad; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .label { font-size: 14px; color: #555; margin: 0 0 4px; }
+  .back { font-size: 14px; margin-bottom: 18px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+  .stat { border: 1px solid #ddd; padding: 10px 14px; min-width: 120px; }
+  .stat .n { font-size: 22px; font-weight: 600; display: block; }
+  .stat .t { font-size: 12px; color: #666; text-transform: uppercase; letter-spacing: 0.05em; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; margin-bottom: 8px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+  th { border-bottom: 1px solid #ccc; color: #444; white-space: nowrap; }
+  td.num, th.num { text-align: right; }
+  .note { font-size: 13px; color: #666; }
+  footer { margin-top: 44px; color: #777; font-size: 13px; border-top: 1px solid #eee; padding-top: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="back"><a href="index.html">&larr; Project page</a></p>
+  <h1>Where do users spend their time and money each month?</h1>
+  <p class="label">Real output of the user-spend-model-lab pipeline, generated 2026-12-06 from the project's synthetic sample records.</p>
+  <p>Every purchase record is classified on three axes: what was bought (tangible goods, digital goods, services, experiences, and recurring contracts first, by design), where and how it was bought (physical store, e-commerce, in-app, in person, or automatic renewal the buyer does not operate), and time (minutes spent buying, kept separate from minutes spent using what was bought). The tables below are the monthly model the pipeline produced for three personas. The records are synthetic samples, not real people's purchases; the classification rules, the aggregation and the numbers are real output.</p>
+  <h2>Monthly model by persona</h2>
+<h3>P1: Single, in their 20s</h3>
+<div class="stats"><div class="stat"><span class="n">&yen;190,874</span><span class="t">Per month</span></div><div class="stat"><span class="n">36.7</span><span class="t">Purchases / month</span></div><div class="stat"><span class="n">373 min</span><span class="t">Time spent buying</span></div><div class="stat"><span class="n">4,487 min</span><span class="t">Time spent using</span></div></div>
+<p class="label">Where the money goes, by what was bought</p>
+<table><tr><th>ID</th><th>Category</th><th class="num">Count / month</th><th class="num">Amount / month</th><th class="num">Share</th></tr>
+<tr><td>A8</td><td>継続契約</td><td class="num">6.0</td><td class="num">&yen;95,772</td><td class="num">50.2%</td></tr>
+<tr><td>A6</td><td>サービス</td><td class="num">12.0</td><td class="num">&yen;48,038</td><td class="num">25.2%</td></tr>
+<tr><td>A1</td><td>有形・食品</td><td class="num">10.0</td><td class="num">&yen;20,689</td><td class="num">10.8%</td></tr>
+<tr><td>A5</td><td>無形・アプリ/ゲーム課金</td><td class="num">2.0</td><td class="num">&yen;7,158</td><td class="num">3.8%</td></tr>
+<tr><td>A3</td><td>有形・耐久財/被服</td><td class="num">1.0</td><td class="num">&yen;6,906</td><td class="num">3.6%</td></tr>
+<tr><td>A2</td><td>有形・日用品/消耗品</td><td class="num">3.0</td><td class="num">&yen;5,174</td><td class="num">2.7%</td></tr>
+<tr><td>A7</td><td>体験</td><td class="num">1.3</td><td class="num">&yen;4,732</td><td class="num">2.5%</td></tr>
+<tr><td>A0</td><td>未分類</td><td class="num">0.3</td><td class="num">&yen;1,207</td><td class="num">0.6%</td></tr>
+<tr><td>A4</td><td>無形・デジタルコンテンツ</td><td class="num">1.0</td><td class="num">&yen;1,198</td><td class="num">0.6%</td></tr>
+</table>
+<p class="label">Where the money goes, by channel</p>
+<table><tr><th>ID</th><th>Channel</th><th class="num">Count / month</th><th class="num">Amount / month</th><th class="num">Share</th></tr>
+<tr><td>B4</td><td>自動更新</td><td class="num">8.0</td><td class="num">&yen;104,553</td><td class="num">54.8%</td></tr>
+<tr><td>B1</td><td>実店舗</td><td class="num">13.3</td><td class="num">&yen;36,365</td><td class="num">19.1%</td></tr>
+<tr><td>B5</td><td>対面サービス</td><td class="num">9.0</td><td class="num">&yen;27,457</td><td class="num">14.4%</td></tr>
+<tr><td>B2</td><td>EC(ブラウザ)</td><td class="num">4.3</td><td class="num">&yen;15,342</td><td class="num">8.0%</td></tr>
+<tr><td>B3</td><td>アプリ内課金</td><td class="num">2.0</td><td class="num">&yen;7,158</td><td class="num">3.8%</td></tr>
+</table>
+<p class="label">Time, by category: minutes spent buying vs minutes spent using</p>
+<table><tr><th>ID</th><th>Category</th><th class="num">Buying (min)</th><th class="num">Using (min)</th></tr>
+<tr><td>A8</td><td>継続契約</td><td class="num">0</td><td class="num">2,703</td></tr>
+<tr><td>A1</td><td>有形・食品</td><td class="num">212</td><td class="num">510</td></tr>
+<tr><td>A6</td><td>サービス</td><td class="num">83</td><td class="num">555</td></tr>
+<tr><td>A5</td><td>無形・アプリ/ゲーム課金</td><td class="num">4</td><td class="num">423</td></tr>
+<tr><td>A7</td><td>体験</td><td class="num">12</td><td class="num">179</td></tr>
+<tr><td>A4</td><td>無形・デジタルコンテンツ</td><td class="num">7</td><td class="num">117</td></tr>
+<tr><td>A2</td><td>有形・日用品/消耗品</td><td class="num">33</td><td class="num">0</td></tr>
+<tr><td>A3</td><td>有形・耐久財/被服</td><td class="num">20</td><td class="num">0</td></tr>
+<tr><td>A0</td><td>未分類</td><td class="num">2</td><td class="num">0</td></tr>
+</table>
+<h3>P2: Family with children, 30s-40s</h3>
+<div class="stats"><div class="stat"><span class="n">&yen;292,515</span><span class="t">Per month</span></div><div class="stat"><span class="n">39.7</span><span class="t">Purchases / month</span></div><div class="stat"><span class="n">549 min</span><span class="t">Time spent buying</span></div><div class="stat"><span class="n">3,749 min</span><span class="t">Time spent using</span></div></div>
+<p class="label">Where the money goes, by what was bought</p>
+<table><tr><th>ID</th><th>Category</th><th class="num">Count / month</th><th class="num">Amount / month</th><th class="num">Share</th></tr>
+<tr><td>A8</td><td>継続契約</td><td class="num">6.0</td><td class="num">&yen;125,800</td><td class="num">43.0%</td></tr>
+<tr><td>A1</td><td>有形・食品</td><td class="num">13.0</td><td class="num">&yen;61,354</td><td class="num">21.0%</td></tr>
+<tr><td>A6</td><td>サービス</td><td class="num">10.0</td><td class="num">&yen;36,947</td><td class="num">12.6%</td></tr>
+<tr><td>A7</td><td>体験</td><td class="num">1.7</td><td class="num">&yen;33,179</td><td class="num">11.3%</td></tr>
+<tr><td>A2</td><td>有形・日用品/消耗品</td><td class="num">5.0</td><td class="num">&yen;23,979</td><td class="num">8.2%</td></tr>
+<tr><td>A3</td><td>有形・耐久財/被服</td><td class="num">2.0</td><td class="num">&yen;8,712</td><td class="num">3.0%</td></tr>
+<tr><td>A5</td><td>無形・アプリ/ゲーム課金</td><td class="num">1.0</td><td class="num">&yen;1,594</td><td class="num">0.5%</td></tr>
+<tr><td>A4</td><td>無形・デジタルコンテンツ</td><td class="num">1.0</td><td class="num">&yen;950</td><td class="num">0.3%</td></tr>
+</table>
+<p class="label">Where the money goes, by channel</p>
+<table><tr><th>ID</th><th>Channel</th><th class="num">Count / month</th><th class="num">Amount / month</th><th class="num">Share</th></tr>
+<tr><td>B4</td><td>自動更新</td><td class="num">8.0</td><td class="num">&yen;140,815</td><td class="num">48.1%</td></tr>
+<tr><td>B1</td><td>実店舗</td><td class="num">20.0</td><td class="num">&yen;86,203</td><td class="num">29.5%</td></tr>
+<tr><td>B2</td><td>EC(ブラウザ)</td><td class="num">4.7</td><td class="num">&yen;44,189</td><td class="num">15.1%</td></tr>
+<tr><td>B5</td><td>対面サービス</td><td class="num">6.0</td><td class="num">&yen;19,714</td><td class="num">6.7%</td></tr>
+<tr><td>B3</td><td>アプリ内課金</td><td class="num">1.0</td><td class="num">&yen;1,594</td><td class="num">0.5%</td></tr>
+</table>
+<p class="label">Time, by category: minutes spent buying vs minutes spent using</p>
+<table><tr><th>ID</th><th>Category</th><th class="num">Buying (min)</th><th class="num">Using (min)</th></tr>
+<tr><td>A1</td><td>有形・食品</td><td class="num">353</td><td class="num">928</td></tr>
+<tr><td>A7</td><td>体験</td><td class="num">24</td><td class="num">1,225</td></tr>
+<tr><td>A8</td><td>継続契約</td><td class="num">0</td><td class="num">1,016</td></tr>
+<tr><td>A6</td><td>サービス</td><td class="num">60</td><td class="num">281</td></tr>
+<tr><td>A5</td><td>無形・アプリ/ゲーム課金</td><td class="num">6</td><td class="num">206</td></tr>
+<tr><td>A4</td><td>無形・デジタルコンテンツ</td><td class="num">8</td><td class="num">92</td></tr>
+<tr><td>A2</td><td>有形・日用品/消耗品</td><td class="num">53</td><td class="num">0</td></tr>
+<tr><td>A3</td><td>有形・耐久財/被服</td><td class="num">45</td><td class="num">0</td></tr>
+</table>
+<h3>P3: Couple in their 60s</h3>
+<div class="stats"><div class="stat"><span class="n">&yen;141,271</span><span class="t">Per month</span></div><div class="stat"><span class="n">36.3</span><span class="t">Purchases / month</span></div><div class="stat"><span class="n">598 min</span><span class="t">Time spent buying</span></div><div class="stat"><span class="n">5,055 min</span><span class="t">Time spent using</span></div></div>
+<p class="label">Where the money goes, by what was bought</p>
+<table><tr><th>ID</th><th>Category</th><th class="num">Count / month</th><th class="num">Amount / month</th><th class="num">Share</th></tr>
+<tr><td>A1</td><td>有形・食品</td><td class="num">11.0</td><td class="num">&yen;34,783</td><td class="num">24.6%</td></tr>
+<tr><td>A6</td><td>サービス</td><td class="num">10.0</td><td class="num">&yen;31,298</td><td class="num">22.2%</td></tr>
+<tr><td>A7</td><td>体験</td><td class="num">2.3</td><td class="num">&yen;29,687</td><td class="num">21.0%</td></tr>
+<tr><td>A2</td><td>有形・日用品/消耗品</td><td class="num">5.0</td><td class="num">&yen;16,734</td><td class="num">11.8%</td></tr>
+<tr><td>A8</td><td>継続契約</td><td class="num">5.0</td><td class="num">&yen;16,511</td><td class="num">11.7%</td></tr>
+<tr><td>A3</td><td>有形・耐久財/被服</td><td class="num">2.0</td><td class="num">&yen;11,288</td><td class="num">8.0%</td></tr>
+<tr><td>A4</td><td>無形・デジタルコンテンツ</td><td class="num">1.0</td><td class="num">&yen;970</td><td class="num">0.7%</td></tr>
+</table>
+<p class="label">Where the money goes, by channel</p>
+<table><tr><th>ID</th><th>Channel</th><th class="num">Count / month</th><th class="num">Amount / month</th><th class="num">Share</th></tr>
+<tr><td>B1</td><td>実店舗</td><td class="num">16.0</td><td class="num">&yen;55,271</td><td class="num">39.1%</td></tr>
+<tr><td>B2</td><td>EC(ブラウザ)</td><td class="num">4.3</td><td class="num">&yen;34,994</td><td class="num">24.8%</td></tr>
+<tr><td>B4</td><td>自動更新</td><td class="num">7.0</td><td class="num">&yen;29,345</td><td class="num">20.8%</td></tr>
+<tr><td>B5</td><td>対面サービス</td><td class="num">9.0</td><td class="num">&yen;21,661</td><td class="num">15.3%</td></tr>
+</table>
+<p class="label">Time, by category: minutes spent buying vs minutes spent using</p>
+<table><tr><th>ID</th><th>Category</th><th class="num">Buying (min)</th><th class="num">Using (min)</th></tr>
+<tr><td>A8</td><td>継続契約</td><td class="num">0</td><td class="num">2,330</td></tr>
+<tr><td>A7</td><td>体験</td><td class="num">42</td><td class="num">1,177</td></tr>
+<tr><td>A1</td><td>有形・食品</td><td class="num">314</td><td class="num">888</td></tr>
+<tr><td>A6</td><td>サービス</td><td class="num">137</td><td class="num">362</td></tr>
+<tr><td>A3</td><td>有形・耐久財/被服</td><td class="num">41</td><td class="num">173</td></tr>
+<tr><td>A4</td><td>無形・デジタルコンテンツ</td><td class="num">7</td><td class="num">125</td></tr>
+<tr><td>A2</td><td>有形・日用品/消耗品</td><td class="num">57</td><td class="num">0</td></tr>
+</table>
+  <h2>How accurate is the classification?</h2>
+  <p>Against the 60-record gold set the classifier scored 60 of 60 on both axes. The gold labels are the generator's own labels, not human-confirmed; that limit is stated in the repository. Across all 338 records, one purchase (a gift card) matched no rule and is left unclassified on purpose: the taxonomy has no place for it yet, and the gap is published instead of being filled by a guess.</p>
+  <p class="note">Reference frame: Japan's official household expenditure survey (Statistics Bureau, 2024 averages) is included in the repository as a public reference, with sources. This taxonomy does not replace it; it cuts the same spending by the shape of the purchase instead of by expense item.</p>
+  <footer>Built and measured by Daiki Jaafoura. <a href="https://github.com/daikijaaf/user-spend-model-lab">Repository</a></footer>
+</main>
+</body>
+</html>
